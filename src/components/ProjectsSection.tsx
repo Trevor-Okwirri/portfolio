@@ -98,7 +98,7 @@ export function ProjectsSection({
     <section
       id="projects"
       ref={sectionRef}
-      className="relative h-[440vh] scroll-mt-16 border-b border-white/12 bg-[#161D29] text-[#F4F1EA]"
+      className="relative h-[340vh] scroll-mt-16 border-b border-white/12 bg-[#161D29] text-[#F4F1EA] md:h-[390vh] lg:h-[440vh]"
     >
       <div
         data-testid="projects-grid"

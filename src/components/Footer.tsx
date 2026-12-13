@@ -14,10 +14,10 @@ export function Footer({
 }: FooterProps) {
   return (
     <footer className="border-t border-white/10 bg-[#0D0B09] py-10 no-print">
-      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-5 text-xs text-[#A99F92] sm:px-6 md:flex-row md:items-center">
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-4 text-xs text-[#A99F92] sm:px-6 md:flex-row md:items-center">
         <BrandLogo variant="footer" tone="light" />
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-5">
           <a
             href="/#about"
             onClick={(e) => {

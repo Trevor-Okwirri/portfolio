@@ -21,9 +21,9 @@ export function JournalPreviewSection({
   return (
     <section
       id="journal-preview"
-      className="border-b border-[#141413]/15 bg-[#F7F3EA] py-14 text-[#141413] md:py-20 lg:py-28"
+      className="scroll-mt-16 border-b border-[#141413]/15 bg-[#F7F3EA] py-12 text-[#141413] md:py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Magazine Masthead */}
         <div className="flex flex-col justify-between gap-6 border-b border-[#141413]/20 pb-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
@@ -41,11 +41,11 @@ export function JournalPreviewSection({
           <button
             type="button"
             onClick={onOpenJournalHome}
-            className="inline-flex min-h-[44px] w-fit items-center gap-2 bg-[#141413] px-5 py-2.5 text-xs font-semibold text-[#F7F3EA] whitespace-nowrap shrink-0 transition-colors hover:bg-[#B5581A] focus-visible:outline-2 focus-visible:outline-[#B5581A]"
+            className="inline-flex min-h-[44px] w-fit max-w-full items-center gap-2 bg-[#141413] px-4 py-2.5 text-xs font-semibold text-[#F7F3EA] transition-colors hover:bg-[#B5581A] sm:px-5 sm:whitespace-nowrap sm:shrink-0 focus-visible:outline-2 focus-visible:outline-[#B5581A]"
           >
-            <BookOpen className="h-4 w-4" />
+            <BookOpen className="h-4 w-4 shrink-0" />
             <span>Open Full Publication ({journalArticles.length} Essays)</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </button>
         </div>
 

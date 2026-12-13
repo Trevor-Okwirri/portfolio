@@ -67,7 +67,6 @@ test('validateContactForm catches missing/invalid fields and accepts valid input
     name: 'A',
     email: 'not-an-email',
     organization: '',
-    opportunityType: 'Internship / Attachment',
     message: 'Too short',
   });
 
@@ -79,7 +78,6 @@ test('validateContactForm catches missing/invalid fields and accepts valid input
     name: 'Jane Recruiter',
     email: 'jane@company.com',
     organization: 'DataCorp',
-    opportunityType: 'Junior Data / Software Role',
     message: 'We would love to discuss a junior data engineering opportunity.',
   });
 
@@ -91,12 +89,12 @@ test('buildMailtoHref encodes subject and recipient properly', () => {
     name: 'Alex Manager',
     email: 'alex@tech.io',
     organization: 'Observatory Labs',
-    opportunityType: 'Project Collaboration',
     message: 'Let us collaborate on an open-source pipeline project.',
   });
 
   assert.ok(href.startsWith('mailto:trevorokwirri%40gmail.com?subject='));
   assert.ok(href.includes('Observatory%20Labs'));
+  assert.ok(!href.includes('Opportunity%20Type'));
 });
 
 test('generatePlainTextCv preserves verified education ongoing status and email', () => {

@@ -14,13 +14,13 @@ function ToolRow({ skill }: { skill: SkillItem }) {
   const isCurrent = skill.trajectoryRole === 'alignment';
 
   return (
-    <article className="tool-spec-row group relative border-b border-white/14 py-4 transition-colors duration-200 hover:border-white/30">
-      <div className="flex items-center gap-3.5">
+    <article className="tool-spec-row group relative border-b border-white/14 py-3.5 transition-colors duration-200 hover:border-white/30 sm:py-4">
+      <div className="flex items-center gap-2.5 sm:gap-3.5">
         <ToolLogo
           logoId={skill.logoId}
-          className="h-6 w-6 shrink-0 transition-transform duration-300 group-hover:scale-110"
+          className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:scale-110 sm:h-6 sm:w-6"
         />
-        <h4 className="truncate text-sm font-medium tracking-tight text-[#F4F1EA] transition-transform duration-200 group-hover:translate-x-1 sm:text-[15px]">
+        <h4 className="truncate text-[13px] font-medium tracking-tight text-[#F4F1EA] transition-transform duration-200 group-hover:translate-x-1 sm:text-[15px]">
           {skill.name}
         </h4>
       </div>
@@ -258,7 +258,7 @@ export function ExpertiseSection() {
       </div>
 
       {/* Separated Unboxed Architectural Tool Bands floating over the darkened savanna horizon */}
-      <div className="mx-auto mt-10 max-w-7xl px-5 sm:px-6 md:mt-14">
+      <div className="mx-auto mt-10 max-w-7xl px-4 sm:px-6 md:mt-14">
         <div className="flex flex-col gap-4 border-b border-white/16 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-xs text-[#E08A3C]">
@@ -338,7 +338,7 @@ export function ExpertiseSection() {
                 </span>
               </div>
 
-              <div className="mt-2 grid grid-cols-1 gap-x-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className="mt-2 grid grid-cols-2 gap-x-4 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-4">
                 {currentTools.map((skill) => (
                   <ToolRow key={skill.name} skill={skill} />
                 ))}
@@ -370,7 +370,7 @@ export function ExpertiseSection() {
                 </span>
               </div>
 
-              <div className="mt-2 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="mt-2 grid grid-cols-2 gap-x-4 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-5">
                 {previousTools.map((skill) => (
                   <ToolRow key={skill.name} skill={skill} />
                 ))}

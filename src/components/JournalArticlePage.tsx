@@ -393,7 +393,7 @@ export function JournalArticlePage({
       {/* Dedicated Reading Progress Hairline */}
       <div
         aria-hidden="true"
-        className="sticky top-[69px] z-30 h-[2px] w-full bg-[#141413]/10"
+        className="sticky top-16 z-30 h-[2px] w-full bg-[#141413]/10"
       >
         <div
           className="h-full origin-left bg-[#B83214]"
@@ -403,7 +403,7 @@ export function JournalArticlePage({
 
       {/* Article Header */}
       <header className="border-b border-[#141413]/15 bg-[#F2EDE2]">
-        <div className="mx-auto max-w-5xl px-6 py-10 lg:py-14">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:py-14">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#141413]/12 pb-5">
             <button
               type="button"
@@ -484,7 +484,7 @@ export function JournalArticlePage({
       </header>
 
       {/* Main Long-Form Reading Grid: Sticky TOC + Comfortable Measure Body */}
-      <div className="mx-auto max-w-5xl px-6 py-12 lg:py-16">
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12 lg:py-16">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left Sticky Table of Contents & Connected Projects */}
           <aside className="lg:col-span-4">

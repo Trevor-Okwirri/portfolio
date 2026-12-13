@@ -742,10 +742,49 @@ function mergeSimpleGeometries(
   return out;
 }
 
-export function createCompanyPlaqueTexture(
-  companyId: 'camdell' | 'zomit' | 'wipeduck',
+export type StationPlaqueId =
+  | 'camdell'
+  | 'zomit'
+  | 'wipeduck'
+  | 'blueprint-data-pipeline'
+  | 'blueprint-analytics-bi'
+  | 'blueprint-ml-prediction'
+  | 'blueprint-cloud-platform';
+
+const STATION_PLAQUE_META: Record<
+  StationPlaqueId,
+  { label: string; sub: string; isBlueprint: boolean }
+> = {
+  camdell: { label: 'CAMDELL', sub: 'MULTI-VENDOR HQ', isBlueprint: false },
+  zomit: { label: 'ZOMIT', sub: 'COMMERCE OPERATIONS', isBlueprint: false },
+  wipeduck: { label: 'WIPEDUCK', sub: 'ENGINEERING STUDIO', isBlueprint: false },
+  'blueprint-data-pipeline': {
+    label: 'DATA PIPELINE',
+    sub: 'ELT · AIRFLOW · DBT',
+    isBlueprint: true,
+  },
+  'blueprint-analytics-bi': {
+    label: 'ANALYTICS & BI',
+    sub: 'SEMANTIC SQL · POWER BI',
+    isBlueprint: true,
+  },
+  'blueprint-ml-prediction': {
+    label: 'ML PREDICTION',
+    sub: 'ML PIPELINES · FASTAPI',
+    isBlueprint: true,
+  },
+  'blueprint-cloud-platform': {
+    label: 'CLOUD PLATFORM',
+    sub: 'AWS · TERRAFORM · K8S',
+    isBlueprint: true,
+  },
+};
+
+export function createStationPlaqueTexture(
+  stationId: StationPlaqueId,
   maxAnisotropy: number
 ): THREE.CanvasTexture {
+  const meta = STATION_PLAQUE_META[stationId];
   const canvas = document.createElement('canvas');
   canvas.width = 768;
   canvas.height = 256;
@@ -753,18 +792,23 @@ export function createCompanyPlaqueTexture(
   if (ctx) {
     const bgGrad = ctx.createLinearGradient(0, 0, 768, 256);
     bgGrad.addColorStop(0, '#0f131a');
-    bgGrad.addColorStop(1, '#181e28');
+    bgGrad.addColorStop(1, meta.isBlueprint ? '#142030' : '#181e28');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, 768, 256);
 
-    ctx.strokeStyle = 'rgba(224, 138, 60, 0.78)';
+    ctx.strokeStyle = meta.isBlueprint
+      ? 'rgba(86, 180, 233, 0.82)'
+      : 'rgba(224, 138, 60, 0.78)';
     ctx.lineWidth = 5;
     ctx.strokeRect(10, 10, 748, 236);
 
     ctx.save();
-    ctx.translate(58, 64);
+    ctx.translate(48, 64);
     ctx.scale(5.4, 5.4);
-    if (companyId === 'camdell') {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (stationId === 'camdell') {
       ctx.strokeStyle = '#E08A3C';
       ctx.lineWidth = 1.6;
       ctx.strokeRect(3, 3, 8, 8);
@@ -779,7 +823,7 @@ export function createCompanyPlaqueTexture(
       ctx.beginPath();
       ctx.arc(12, 12, 2.2, 0, Math.PI * 2);
       ctx.fill();
-    } else if (companyId === 'zomit') {
+    } else if (stationId === 'zomit') {
       ctx.strokeStyle = '#E08A3C';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(3.5, 3.5, 17, 17);
@@ -795,7 +839,7 @@ export function createCompanyPlaqueTexture(
       ctx.beginPath();
       ctx.arc(16.2, 8.2, 1.5, 0, Math.PI * 2);
       ctx.fill();
-    } else {
+    } else if (stationId === 'wipeduck') {
       ctx.strokeStyle = '#E5B45B';
       ctx.lineWidth = 1.9;
       ctx.beginPath();
@@ -810,29 +854,89 @@ export function createCompanyPlaqueTexture(
       ctx.moveTo(9.5, 6.2);
       ctx.lineTo(14.5, 6.2);
       ctx.stroke();
+    } else if (stationId === 'blueprint-data-pipeline') {
+      ctx.strokeStyle = '#56B4E9';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(6.5, 6.5);
+      ctx.lineTo(6.5, 17.5);
+      ctx.moveTo(17.5, 8.5);
+      ctx.bezierCurveTo(17.5, 14, 6.5, 11.5, 6.5, 16.5);
+      ctx.stroke();
+      ctx.fillStyle = '#F4F1EA';
+      for (const [cx, cy] of [
+        [6.5, 5.5],
+        [17.5, 7.5],
+        [6.5, 18.5],
+      ]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (stationId === 'blueprint-analytics-bi') {
+      ctx.strokeStyle = '#56B4E9';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(3.5, 19);
+      ctx.lineTo(20.5, 19);
+      ctx.stroke();
+      const bars = [
+        { x: 5.5, h: 6, col: '#8CCEF2' },
+        { x: 10.2, h: 10, col: '#56B4E9' },
+        { x: 14.9, h: 14, col: '#F4F1EA' },
+      ];
+      bars.forEach((b) => {
+        ctx.fillStyle = b.col;
+        ctx.fillRect(b.x, 18 - b.h, 3.2, b.h);
+      });
+    } else if (stationId === 'blueprint-ml-prediction') {
+      ctx.strokeStyle = '#56B4E9';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(6.5, 6.5, 11, 11);
+      ctx.fillStyle = 'rgba(86, 180, 233, 0.25)';
+      ctx.fillRect(9.2, 9.2, 5.6, 5.6);
+      ctx.strokeStyle = '#F4F1EA';
+      ctx.lineWidth = 1.5;
+      for (const p of [9, 15]) {
+        ctx.beginPath();
+        ctx.moveTo(p, 3.5);
+        ctx.lineTo(p, 6.5);
+        ctx.moveTo(p, 17.5);
+        ctx.lineTo(p, 20.5);
+        ctx.moveTo(3.5, p);
+        ctx.lineTo(6.5, p);
+        ctx.moveTo(17.5, p);
+        ctx.lineTo(20.5, p);
+        ctx.stroke();
+      }
+    } else {
+      // Cloud Platform emblem
+      ctx.strokeStyle = '#56B4E9';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(6.8, 17.8);
+      ctx.lineTo(17.4, 17.8);
+      ctx.arc(17.4, 14.2, 3.6, Math.PI / 2, -Math.PI / 2, true);
+      ctx.arc(12.2, 10.6, 4.6, -0.3, Math.PI + 0.35, true);
+      ctx.arc(6.8, 14.6, 3.2, -Math.PI / 2, Math.PI / 2, true);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = '#F4F1EA';
+      ctx.beginPath();
+      ctx.arc(12.2, 13.8, 1.8, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
 
     ctx.fillStyle = '#F4F1EA';
-    ctx.font = '700 62px "Plus Jakarta Sans", system-ui, sans-serif';
+    const fontSize = meta.label.length > 10 ? 48 : 60;
+    ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
-    const label =
-      companyId === 'camdell'
-        ? 'CAMDELL'
-        : companyId === 'zomit'
-          ? 'ZOMIT'
-          : 'WIPEDUCK';
-    ctx.fillText(label, 224, 108);
+    ctx.fillText(meta.label, 206, 106);
 
-    ctx.fillStyle = '#C99662';
+    ctx.fillStyle = meta.isBlueprint ? '#7EC8F2' : '#C99662';
     ctx.font = '500 22px "JetBrains Mono", ui-monospace, monospace';
-    const sub =
-      companyId === 'camdell'
-        ? 'MULTI-VENDOR HQ'
-        : companyId === 'zomit'
-          ? 'COMMERCE OPERATIONS'
-          : 'ENGINEERING STUDIO';
-    ctx.fillText(sub, 226, 164);
+    ctx.fillText(meta.sub, 208, 164);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -840,8 +944,15 @@ export function createCompanyPlaqueTexture(
   return tex;
 }
 
+export function createCompanyPlaqueTexture(
+  companyId: 'camdell' | 'zomit' | 'wipeduck',
+  maxAnisotropy: number
+): THREE.CanvasTexture {
+  return createStationPlaqueTexture(companyId, maxAnisotropy);
+}
+
 export function createOrganicBoulderGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.IcosahedronGeometry(0.42, 3);
+  const geo = new THREE.IcosahedronGeometry(0.42, 2);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i += 1) {
     let vx = pos.getX(i);

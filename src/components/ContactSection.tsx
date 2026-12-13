@@ -13,7 +13,6 @@ const initialFormValues: ContactFormValues = {
   name: '',
   email: '',
   organization: '',
-  opportunityType: 'Internship / Attachment',
   message: '',
 };
 
@@ -46,7 +45,7 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden bg-[#0D0B09] py-14 text-[#F5F0E6] md:py-20 lg:py-28"
+      className="relative scroll-mt-16 overflow-hidden bg-[#0D0B09] py-12 text-[#F5F0E6] md:py-20 lg:py-28"
     >
       {/* Kenyan Highland Twilight Horizon Backdrop */}
       <img
@@ -61,7 +60,7 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0D0B09]/92 via-[#0D0B09]/76 to-[#0D0B09]/95"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
           {/* Left Column: Direct Dispatch Channels */}
           <div className="md:col-span-5">
@@ -81,9 +80,9 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
                 <div className="mt-1.5 flex flex-wrap items-center gap-3">
                   <a
                     href={`mailto:${portfolioProfile.email}`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-[#F5F0E6] hover:text-[#E08A3C]"
+                    className="inline-flex min-w-0 items-center gap-2 break-all text-sm font-medium text-[#F5F0E6] hover:text-[#E08A3C] sm:break-normal"
                   >
-                    <Mail className="h-4 w-4 text-[#E08A3C]" />
+                    <Mail className="h-4 w-4 shrink-0 text-[#E08A3C]" />
                     <span>{portfolioProfile.email}</span>
                   </a>
                   <button
@@ -193,10 +192,6 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
                         {submittedValues.organization}
                       </p>
                     )}
-                    <p className="mt-1">
-                      <strong className="text-[#F4F1EA]">Focus:</strong>{' '}
-                      {submittedValues.opportunityType}
-                    </p>
                     <p className="mt-2 border-t border-white/8 pt-2 text-[#D6D9DF]">
                       {submittedValues.message}
                     </p>
@@ -292,57 +287,23 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="contact-org"
-                        className="block text-xs font-medium text-[#D6D9DF]"
-                      >
-                        Organization (Optional)
-                      </label>
-                      <input
-                        id="contact-org"
-                        type="text"
-                        value={values.organization}
-                        onChange={(e) =>
-                          setValues({ ...values, organization: e.target.value })
-                        }
-                        placeholder="Company or team name"
-                        className="mt-1.5 w-full rounded-sm border border-white/15 bg-[#090B0E] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-[#6E7684] focus:border-[#F05A36] focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-type"
-                        className="block text-xs font-medium text-[#D6D9DF]"
-                      >
-                        Opportunity Type
-                      </label>
-                      <select
-                        id="contact-type"
-                        value={values.opportunityType}
-                        onChange={(e) =>
-                          setValues({
-                            ...values,
-                            opportunityType: e.target
-                              .value as ContactFormValues['opportunityType'],
-                          })
-                        }
-                        className="mt-1.5 w-full rounded-sm border border-white/15 bg-[#090B0E] px-3.5 py-2.5 text-sm text-[#F4F1EA] focus:border-[#F05A36] focus:outline-none"
-                      >
-                        <option value="Internship / Attachment">
-                          Internship / Attachment
-                        </option>
-                        <option value="Junior Data / Software Role">
-                          Junior Data / Software Role
-                        </option>
-                        <option value="Project Collaboration">
-                          Project Collaboration
-                        </option>
-                        <option value="General Inquiry">General Inquiry</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label
+                      htmlFor="contact-org"
+                      className="block text-xs font-medium text-[#D6D9DF]"
+                    >
+                      Organization (Optional)
+                    </label>
+                    <input
+                      id="contact-org"
+                      type="text"
+                      value={values.organization}
+                      onChange={(e) =>
+                        setValues({ ...values, organization: e.target.value })
+                      }
+                      placeholder="Company or team name"
+                      className="mt-1.5 w-full rounded-sm border border-white/15 bg-[#090B0E] px-3.5 py-2.5 text-sm text-[#F4F1EA] placeholder:text-[#6E7684] focus:border-[#F05A36] focus:outline-none"
+                    />
                   </div>
 
                   <div>
@@ -376,13 +337,13 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <div className="flex flex-col items-stretch justify-between gap-4 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
                     <p className="text-xs text-[#9EA6B2]">
                       Direct client-side inquiry composer — no account required.
                     </p>
                     <button
                       type="submit"
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-[#F4F1EA] px-6 py-2.5 text-sm font-semibold text-[#090B0E] transition-colors hover:bg-[#F05A36] focus-visible:outline-2 focus-visible:outline-[#F05A36]"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm bg-[#F4F1EA] px-6 py-2.5 text-sm font-semibold text-[#090B0E] transition-colors hover:bg-[#F05A36] sm:w-auto focus-visible:outline-2 focus-visible:outline-[#F05A36]"
                     >
                       Prepare Inquiry
                     </button>

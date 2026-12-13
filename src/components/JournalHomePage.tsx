@@ -49,7 +49,7 @@ export function JournalHomePage({
     >
       {/* Editorial Publication Header Band */}
       <div className="border-b border-[#141413]/20 bg-[#F2EDE2]">
-        <div className="mx-auto max-w-7xl px-6 py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:py-14">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#141413]/15 pb-5">
             <button
               type="button"
@@ -74,7 +74,7 @@ export function JournalHomePage({
               <p className="font-mono text-xs tracking-wide text-[#B83214]">
                 Technical Publication · Trevor Okwirri
               </p>
-              <h1 className="mt-3 font-editorial text-4xl font-medium tracking-tight text-[#141413] sm:text-6xl [text-wrap:balance]">
+              <h1 className="mt-3 font-editorial text-3xl font-medium tracking-tight text-[#141413] sm:text-5xl lg:text-6xl [text-wrap:balance]">
                 Notes on Data, Systems &amp; Intelligence
               </h1>
             </div>
@@ -93,7 +93,7 @@ export function JournalHomePage({
 
       {/* Discovery Bar: Search + 7-Category Tabs */}
       <div className="border-b border-[#141413]/15 bg-[#F9F6EE]">
-        <div className="mx-auto max-w-7xl px-6 py-6">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="tablist"
@@ -166,7 +166,7 @@ export function JournalHomePage({
       </div>
 
       {/* Main Publication Body */}
-      <div className="mx-auto max-w-7xl px-6 py-12 lg:py-16">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:py-16">
         {/* Featured Essay Lead */}
         {featuredArticle && (
           <article className="mb-16 grid grid-cols-1 items-center gap-10 border-b border-[#141413]/20 pb-14 lg:grid-cols-12">

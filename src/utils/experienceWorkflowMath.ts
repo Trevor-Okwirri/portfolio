@@ -35,8 +35,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
     z: 0.9,
     elevation: 0.22,
     towerCount: 4,
-    cameraPos: { x: -7.55, y: 1.72, z: 3.45 },
-    lookTarget: { x: -7.18, y: 0.78, z: 0.88 },
+    cameraPos: { x: -7.6, y: 1.98, z: 4.12 },
+    lookTarget: { x: -7.18, y: 0.68, z: 0.9 },
   },
   {
     id: 'zomit',
@@ -53,8 +53,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
     z: -0.65,
     elevation: 0.34,
     towerCount: 3,
-    cameraPos: { x: -4.88, y: 1.88, z: 2.05 },
-    lookTarget: { x: -4.78, y: 0.88, z: -0.62 },
+    cameraPos: { x: -4.92, y: 2.12, z: 2.72 },
+    lookTarget: { x: -4.78, y: 0.78, z: -0.6 },
   },
   {
     id: 'wipeduck',
@@ -70,8 +70,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
     z: 0.7,
     elevation: 0.44,
     towerCount: 2,
-    cameraPos: { x: -2.38, y: 1.92, z: 3.25 },
-    lookTarget: { x: -2.35, y: 0.92, z: 0.65 },
+    cameraPos: { x: -2.38, y: 2.15, z: 3.92 },
+    lookTarget: { x: -2.35, y: 0.82, z: 0.65 },
   },
   {
     id: 'blueprint-data-pipeline',
@@ -87,8 +87,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
     z: -0.75,
     elevation: 0.58,
     towerCount: 3,
-    cameraPos: { x: 0.28, y: 2.02, z: 2.02 },
-    lookTarget: { x: 0.34, y: 1.02, z: -0.7 },
+    cameraPos: { x: 0.28, y: 2.24, z: 2.68 },
+    lookTarget: { x: 0.34, y: 0.94, z: -0.68 },
   },
   {
     id: 'blueprint-analytics-bi',
@@ -104,8 +104,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
     z: 0.65,
     elevation: 0.72,
     towerCount: 3,
-    cameraPos: { x: 2.86, y: 2.12, z: 3.32 },
-    lookTarget: { x: 2.84, y: 1.12, z: 0.62 },
+    cameraPos: { x: 2.86, y: 2.34, z: 3.98 },
+    lookTarget: { x: 2.84, y: 1.02, z: 0.62 },
   },
   {
     id: 'blueprint-ml-prediction',
@@ -121,8 +121,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
     z: -0.65,
     elevation: 0.86,
     towerCount: 4,
-    cameraPos: { x: 5.24, y: 2.22, z: 2.15 },
-    lookTarget: { x: 5.22, y: 1.18, z: -0.6 },
+    cameraPos: { x: 5.24, y: 2.42, z: 2.78 },
+    lookTarget: { x: 5.22, y: 1.08, z: -0.6 },
   },
   {
     id: 'blueprint-cloud-platform',
@@ -138,8 +138,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
     z: 0.55,
     elevation: 0.98,
     towerCount: 4,
-    cameraPos: { x: 7.75, y: 2.34, z: 3.45 },
-    lookTarget: { x: 7.5, y: 1.26, z: 0.52 },
+    cameraPos: { x: 7.75, y: 2.52, z: 4.05 },
+    lookTarget: { x: 7.5, y: 1.16, z: 0.52 },
   },
 ];
 
@@ -246,7 +246,7 @@ export function applyOrbitAndZoomOffset(
   pitchOffsetRad: number,
   zoomScale: number
 ): { x: number; y: number; z: number } {
-  const safeZoom = Math.max(0.52, Math.min(2.15, zoomScale));
+  const safeZoom = Math.max(0.52, Math.min(2.85, zoomScale));
   const dx = baseCameraPos.x - lookTarget.x;
   const dy = baseCameraPos.y - lookTarget.y;
   const dz = baseCameraPos.z - lookTarget.z;
@@ -264,6 +264,70 @@ export function applyOrbitAndZoomOffset(
   const z = lookTarget.z + radius * Math.sin(phi) * Math.cos(theta);
 
   return { x, y, z };
+}
+
+export interface ResponsiveCameraFrame {
+  fov: number;
+  distanceMultiplier: number;
+  lookYOffset: number;
+}
+
+export function computeResponsiveCameraFrame(
+  viewportWidth: number,
+  viewportHeight: number,
+  overviewMode = false
+): ResponsiveCameraFrame {
+  const safeW = Math.max(viewportWidth, 240);
+  const safeH = Math.max(viewportHeight, 200);
+  const aspect = safeW / safeH;
+
+  // Portrait mobile (e.g. 390x780, aspect ~ 0.50)
+  if (aspect < 0.72) {
+    if (overviewMode) {
+      return {
+        fov: 48,
+        distanceMultiplier: Number(Math.min(2.2, Math.max(1.55, 1.05 / aspect)).toFixed(3)),
+        lookYOffset: -0.1,
+      };
+    }
+    return {
+      fov: 44,
+      distanceMultiplier: Number(Math.min(1.9, Math.max(1.42, 0.92 / aspect)).toFixed(3)),
+      lookYOffset: -0.06,
+    };
+  }
+
+  // Portrait & square tablets (e.g. 768x960, aspect ~ 0.80)
+  if (aspect < 1.18) {
+    if (overviewMode) {
+      return {
+        fov: 44,
+        distanceMultiplier: Number(Math.min(1.68, Math.max(1.25, 1.15 / aspect)).toFixed(3)),
+        lookYOffset: -0.06,
+      };
+    }
+    return {
+      fov: 40,
+      distanceMultiplier: Number(Math.min(1.48, Math.max(1.18, 1.04 / aspect)).toFixed(3)),
+      lookYOffset: -0.04,
+    };
+  }
+
+  // Compact laptops / shorter viewports (e.g. 1024x640, 1280x720)
+  if (safeH < 700 || safeW < 1200) {
+    return {
+      fov: overviewMode ? 42 : 40,
+      distanceMultiplier: overviewMode ? 1.24 : 1.28,
+      lookYOffset: overviewMode ? -0.18 : -0.32,
+    };
+  }
+
+  // Standard & large desktop monitors (1440x900+)
+  return {
+    fov: 36,
+    distanceMultiplier: 1,
+    lookYOffset: 0,
+  };
 }
 
 export function computeShowcaseAutoOrbit(

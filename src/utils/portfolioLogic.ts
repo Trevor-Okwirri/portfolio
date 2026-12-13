@@ -96,14 +96,13 @@ export function buildMailtoHref(
   recipientEmail: string,
   values: ContactFormValues
 ): string {
-  const subject = `[Portfolio Inquiry: ${values.opportunityType}] from ${values.name.trim()}`;
+  const subject = `[Portfolio Inquiry] from ${values.name.trim()}`;
   const bodyLines = [
     `Name: ${values.name.trim()}`,
     `Email: ${values.email.trim()}`,
     values.organization.trim()
       ? `Organization: ${values.organization.trim()}`
       : null,
-    `Opportunity Type: ${values.opportunityType}`,
     '',
     values.message.trim(),
   ].filter((line): line is string => line !== null);

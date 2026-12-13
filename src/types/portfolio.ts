@@ -109,11 +109,6 @@ export interface ContactFormValues {
   name: string;
   email: string;
   organization: string;
-  opportunityType:
-    | 'Internship / Attachment'
-    | 'Junior Data / Software Role'
-    | 'Project Collaboration'
-    | 'General Inquiry';
   message: string;
 }
 

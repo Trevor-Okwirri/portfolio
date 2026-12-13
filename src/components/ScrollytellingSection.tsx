@@ -131,25 +131,25 @@ export function ScrollytellingSection() {
       ref={sectionRef}
       data-testid="scrollytelling-section"
       data-active-chapter={activeChapter}
-      className="border-b border-white/10 bg-[#120F0C] pt-14 pb-16 md:pt-18 md:pb-20 lg:pt-24 lg:pb-28"
+      className="scroll-mt-16 border-b border-white/10 bg-[#120F0C] pt-12 pb-14 md:pt-16 md:pb-20 lg:pt-24 lg:pb-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div
           ref={stageBodyRef}
-          className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12"
+          className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:gap-12"
         >
           {/* Pinned Visual Stage (Desktop Sticky) */}
           <div className="lg:col-span-7">
             <div
               data-testid="pinned-stage"
-              className="lg:sticky lg:top-24 rounded-sm border border-white/12 bg-[#0D0B09] p-5 sm:p-6 lg:p-8"
+              className="rounded-sm border border-white/12 bg-[#0D0B09] p-4 sm:p-6 lg:sticky lg:top-24 lg:p-8"
             >
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div className="min-w-0">
                   <span className="font-mono text-xs text-[#E08A3C]">
                     Waypoint {currentStage.index} / 04 · {currentStage.layer}
                   </span>
-                  <h3 className="mt-1 font-editorial text-2xl font-medium text-[#F5F0E6]">
+                  <h3 className="mt-1 font-editorial text-xl font-medium text-[#F5F0E6] sm:text-2xl">
                     {currentStage.title}
                   </h3>
                 </div>
@@ -228,7 +228,7 @@ export function ScrollytellingSection() {
           </div>
 
           {/* Scrolling Narrative Chapters */}
-          <div className="space-y-8 lg:col-span-5">
+          <div className="space-y-5 sm:space-y-6 lg:col-span-5 lg:space-y-8">
             {chapters.map((chapter, idx) => {
               const isActive = idx === activeChapter;
               return (
@@ -237,21 +237,21 @@ export function ScrollytellingSection() {
                   ref={(el) => {
                     chapterRefs.current[idx] = el;
                   }}
-                  className={`rounded-sm border p-6 transition-colors duration-200 lg:min-h-[42vh] flex flex-col justify-between ${
+                  className={`flex flex-col justify-between rounded-sm border p-5 transition-colors duration-200 sm:p-6 lg:min-h-[42vh] ${
                     isActive
                       ? 'border-[#E08A3C]/65 bg-[#1B1612]'
                       : 'border-white/10 bg-[#0D0B09]/75 opacity-85'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-mono text-[#E08A3C]">
                         Chapter {chapter.index}
                       </span>
                       <span className="text-[#A99F92]">{chapter.eyebrow}</span>
                     </div>
 
-                    <h3 className="mt-3 font-editorial text-2xl font-medium leading-snug text-[#F5F0E6]">
+                    <h3 className="mt-3 font-editorial text-xl font-medium leading-snug text-[#F5F0E6] sm:text-2xl">
                       {chapter.title}
                     </h3>
 

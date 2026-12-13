@@ -52,7 +52,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0D0B09]/92 backdrop-blur-md no-print">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6 md:gap-6 lg:gap-8">
+      <div className="mx-auto flex h-[62px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 md:gap-5 lg:gap-8">
         {/* Zone 1: Architectural geometric monogram + executive wordmark */}
         <a
           href="/"
@@ -70,7 +70,7 @@ export function Navbar({
         {/* Zone 2: Concise single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5 text-[13px] font-medium text-[#BFB6A9] lg:gap-7 lg:text-sm"
+          className="hidden md:flex items-center gap-4 text-[13px] font-medium text-[#BFB6A9] lg:gap-7 lg:text-sm"
         >
           {navLinks.map((link) => (
             <a
@@ -138,7 +138,7 @@ export function Navbar({
 
       {/* Mobile navigation drawer */}
       {mobileOpen && (
-        <div className="border-t border-white/10 bg-[#120F0C] px-6 py-5 md:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-[#120F0C] px-5 py-5 md:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <a

@@ -16,9 +16,9 @@ export function ExperienceSection({
       className="scroll-mt-16 border-b border-[#141413]/15 bg-[#F2EDE2] text-[#141413]"
     >
       {/* Preserved Full-Page Editorial About Spread */}
-      <div className="mx-auto flex max-w-7xl flex-col justify-end px-5 sm:px-6 lg:min-h-[calc(100dvh-4rem)]">
-        <div className="grid grid-cols-1 items-end gap-10 pt-14 md:grid-cols-12 md:gap-10 md:pt-16 lg:gap-14 lg:pt-12">
-          <div className="pb-6 md:col-span-6 md:self-center md:py-16 lg:py-20">
+      <div className="mx-auto flex max-w-7xl flex-col justify-end px-4 sm:px-6 lg:min-h-[calc(100dvh-4rem)]">
+        <div className="grid grid-cols-1 items-end gap-8 pt-12 md:grid-cols-12 md:gap-8 md:pt-14 lg:gap-14 lg:pt-12">
+          <div className="pb-2 md:col-span-6 md:self-center md:py-14 lg:py-20">
             <p className="font-mono text-xs tracking-wide text-[#B5581A]">
               About · Engineering Background
             </p>

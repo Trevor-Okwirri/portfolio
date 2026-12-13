@@ -100,7 +100,7 @@ export function PortraitStage({
         </div>
 
         {/* Pull-Quote Card anchored cleanly below portrait on mobile/tablet, flush lower-left beside torso on lg desktop */}
-        <blockquote className="relative z-10 -mt-2 w-full bg-[#16364D] px-5 py-4 shadow-[0_18px_40px_-14px_rgba(20,20,19,0.28)] sm:px-6 sm:py-5 md:mt-3 lg:absolute lg:-left-20 lg:bottom-6 lg:mt-0 lg:w-[285px]">
+        <blockquote className="relative z-10 -mt-2 mb-8 w-full bg-[#16364D] px-5 py-4 shadow-[0_18px_40px_-14px_rgba(20,20,19,0.28)] sm:px-6 sm:py-5 md:mb-6 md:mt-3 lg:absolute lg:-left-20 lg:bottom-6 lg:mb-0 lg:mt-0 lg:w-[285px]">
           <p className="font-editorial text-[0.95rem] italic leading-[1.52] text-[#F8F5EE] lg:text-[1rem]">
             &ldquo;{portfolioProfile.centralStatement}&rdquo;
           </p>
@@ -116,7 +116,7 @@ export function PortraitStage({
       className="relative flex h-full flex-col justify-end md:min-h-[340px]"
     >
       <div
-        className="relative mx-auto aspect-[1/1.02] w-full max-w-[270px] overflow-hidden sm:max-w-[330px] md:aspect-auto md:h-[380px] md:max-w-none lg:h-[500px]"
+        className="relative mx-auto aspect-[1/1.02] w-full max-w-[250px] overflow-hidden sm:max-w-[310px] md:aspect-auto md:h-[370px] md:max-w-none lg:h-[clamp(330px,52dvh,500px)]"
         style={{
           WebkitMaskImage:
             'radial-gradient(ellipse 46% 45% at 50% 49%, rgba(0,0,0,1) 48%, rgba(0,0,0,0.85) 64%, rgba(0,0,0,0.28) 82%, rgba(0,0,0,0) 96%)',

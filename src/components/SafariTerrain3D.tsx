@@ -115,8 +115,8 @@ export function SafariTerrain3D({
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    const initialWidth = Math.max(container.clientWidth, 320);
-    const initialHeight = Math.max(container.clientHeight, 260);
+    const initialWidth = Math.max(container.clientWidth, 240);
+    const initialHeight = Math.max(container.clientHeight, 180);
     renderer.setSize(initialWidth, initialHeight);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
@@ -137,9 +137,10 @@ export function SafariTerrain3D({
       envTarget = null;
     }
 
+    const initialAspect = initialWidth / initialHeight;
     const camera = new THREE.PerspectiveCamera(
-      36,
-      initialWidth / initialHeight,
+      initialAspect < 1.35 ? 42 : 36,
+      initialAspect,
       0.1,
       140
     );
@@ -624,15 +625,31 @@ export function SafariTerrain3D({
     function updateSceneAndCheckSettled(dt: number): boolean {
       const stageIdx = activeStageRef.current;
       const preset = getTerrainWaypointPreset(stageIdx);
+      const cw = Math.max(container?.clientWidth ?? 240, 240);
+      const ch = Math.max(container?.clientHeight ?? 180, 180);
+      const aspect = cw / ch;
+      const targetFov = aspect < 1.35 ? 42 : 36;
+      if (Math.abs(camera.fov - targetFov) > 0.1) {
+        camera.fov = targetFov;
+        camera.updateProjectionMatrix();
+      }
+      const distBoost = aspect < 1.35 ? 1.2 : aspect < 1.65 ? 1.08 : 1;
 
       if (overviewModeRef.current) {
-        _camTargetPos.set(pointerOffsetX * 0.7, 4.9 + pointerOffsetY * 0.25, 8.6);
+        _camTargetPos.set(
+          pointerOffsetX * 0.7,
+          4.9 * Math.sqrt(distBoost) + pointerOffsetY * 0.25,
+          8.6 * distBoost
+        );
         _lookTargetPos.set(0, 0.65, -0.2);
       } else {
+        const dx = preset.cameraPos.x - preset.lookTarget.x;
+        const dy = preset.cameraPos.y - preset.lookTarget.y;
+        const dz = preset.cameraPos.z - preset.lookTarget.z;
         _camTargetPos.set(
-          preset.cameraPos.x + pointerOffsetX * 0.5,
-          preset.cameraPos.y + pointerOffsetY * 0.2,
-          preset.cameraPos.z
+          preset.lookTarget.x + dx * distBoost + pointerOffsetX * 0.5,
+          preset.lookTarget.y + dy * distBoost + pointerOffsetY * 0.2,
+          preset.lookTarget.z + dz * distBoost
         );
         _lookTargetPos.set(
           preset.lookTarget.x,
@@ -760,9 +777,11 @@ export function SafariTerrain3D({
 
     const handleResize = () => {
       if (!container || disposed) return;
-      const w = Math.max(container.clientWidth, 320);
-      const h = Math.max(container.clientHeight, 260);
-      camera.aspect = w / h;
+      const w = Math.max(container.clientWidth, 240);
+      const h = Math.max(container.clientHeight, 180);
+      const aspect = w / h;
+      camera.fov = aspect < 1.35 ? 42 : 36;
+      camera.aspect = aspect;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       requestRender();
@@ -928,7 +947,7 @@ export function SafariTerrain3D({
       className="relative overflow-hidden rounded-sm border border-white/12 bg-[#161D29]"
     >
       {webglUnavailable ? (
-        <div className="flex h-[220px] sm:h-[270px] lg:h-[310px] w-full flex-col items-center justify-center bg-[#14100D] px-6 text-center">
+        <div className="flex h-[230px] w-full flex-col items-center justify-center bg-[#14100D] px-6 text-center sm:h-[270px] lg:h-[310px]">
           <p className="font-mono text-xs text-[#E08A3C]">
             Stage {currentStage.index} of 04 · {currentStage.shortLabel}
           </p>
@@ -943,22 +962,22 @@ export function SafariTerrain3D({
         <div
           ref={mountRef}
           aria-label={`Interactive 3D data pipeline topology focused on stage ${currentStage.index}: ${currentStage.title}`}
-          className="h-[220px] sm:h-[270px] lg:h-[310px] w-full cursor-pointer"
+          className="h-[230px] w-full cursor-pointer overflow-hidden sm:h-[270px] lg:h-[310px]"
         />
       )}
 
-      <div className="pointer-events-none absolute left-3 top-3 rounded-full border border-white/10 bg-[#0B0F15]/60 px-2.5 py-0.5 font-mono text-[10px] text-[#E5DFD2]">
-        3D Pipeline Architecture · {currentStage.index} {currentStage.shortLabel}
+      <div className="pointer-events-none absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-white/10 bg-[#0B0F15]/68 px-2.5 py-0.5 font-mono text-[10px] text-[#E5DFD2]">
+        3D Pipeline · {currentStage.index} {currentStage.shortLabel}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0D1118] px-3.5 py-2 text-[11px]">
-        <span className="font-mono text-[#9EA6B2]">
-          Click any 3D office station or tab to inspect its architecture
+      <div className="relative z-10 flex flex-col items-start justify-between gap-2 border-t border-white/10 bg-[#0D1118] px-3.5 py-2.5 text-[11px] sm:flex-row sm:items-center">
+        <span className="font-mono leading-snug text-[#9EA6B2]">
+          Tap any 3D station or tab to inspect its architecture
         </span>
         <button
           type="button"
           onClick={() => setOverviewMode((prev) => !prev)}
-          className="rounded-sm border border-white/16 bg-[#0B0F15] px-2.5 py-1 font-mono text-[11px] text-[#F4F1EA] whitespace-nowrap transition-colors hover:border-[#E08A3C] hover:text-[#E08A3C]"
+          className="min-h-[34px] rounded-sm border border-white/16 bg-[#0B0F15] px-2.5 py-1 font-mono text-[11px] text-[#F4F1EA] whitespace-nowrap transition-colors hover:border-[#E08A3C] hover:text-[#E08A3C]"
         >
           {overviewMode ? 'Focus Active Stage' : 'Full Pipeline Overview'}
         </button>

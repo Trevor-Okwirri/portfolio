@@ -16,9 +16,9 @@ export function ResearchAndEducationSection({
       {/* Learning & Research Folio (Archival Bone Paper) */}
       <section
         id="research"
-        className="border-b border-[#141413]/15 bg-[#F2EDE2] py-14 text-[#141413] md:py-20 lg:py-24"
+        className="scroll-mt-16 border-b border-[#141413]/15 bg-[#F2EDE2] py-12 text-[#141413] md:py-20 lg:py-24"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid grid-cols-1 gap-8 md:gap-12 lg:grid-cols-12">
             {/* Sticky Editorial Intro */}
             <div className="lg:col-span-4">
@@ -77,9 +77,9 @@ export function ResearchAndEducationSection({
       {/* Education & Certifications Specimen */}
       <section
         id="education"
-        className="border-b border-[#141413]/15 bg-[#EAE3D5] py-14 text-[#141413] md:py-20"
+        className="scroll-mt-16 border-b border-[#141413]/15 bg-[#EAE3D5] py-12 text-[#141413] md:py-20"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10 lg:gap-12">
             {/* Academic Degree Column */}
             <div className="md:col-span-7">

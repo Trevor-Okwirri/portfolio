@@ -29,7 +29,7 @@ export function ProjectCaseStudyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 no-print"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4 no-print"
       onClick={onClose}
     >
       <div
@@ -37,7 +37,7 @@ export function ProjectCaseStudyModal({
         aria-modal="true"
         aria-labelledby="case-study-title"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-sm border border-white/15 bg-[#0D1015] p-6 text-[#F4F1EA] sm:p-8"
+        className="max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-sm border border-white/15 bg-[#0D1015] p-4 text-[#F4F1EA] sm:p-8"
       >
         <div className="flex items-start justify-between gap-4 border-b border-white/12 pb-5">
           <div>

@@ -24,6 +24,7 @@ import { experiences, projects } from '../data/portfolio';
 import { ProjectCaseStudy } from '../types/portfolio';
 import {
   applyOrbitAndZoomOffset,
+  computeResponsiveCameraFrame,
   computeShowcaseAutoOrbit,
   getTimelineMapCameraPreset,
   interpolateTimelineMapCamera,
@@ -36,7 +37,6 @@ import {
 } from '../utils/experienceWorkflowMath';
 import {
   createAcaciaFoliageTexture,
-  createCompanyPlaqueTexture,
   createConcreteFacadeMaps,
   createCrossedTuftGeometry,
   createDistantMountainRangeGeometry,
@@ -47,8 +47,10 @@ import {
   createRealisticTerrainMaps,
   createRockPbrMaps,
   createSavannaGrassTuftTexture,
+  createStationPlaqueTexture,
   createUmbrellaAcaciaCanopyGeometry,
   createWaterRippleNormalMap,
+  StationPlaqueId,
 } from '../utils/realisticWorldBuilders';
 import { ToolLogo } from './ToolLogo';
 
@@ -269,12 +271,13 @@ export function ExperienceWorkflow3D({
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    const initialWidth = Math.max(container.clientWidth, 320);
-    const initialHeight = Math.max(container.clientHeight, 340);
+    const initialWidth = Math.max(container.clientWidth, 240);
+    const initialHeight = Math.max(container.clientHeight, 200);
     renderer.setSize(initialWidth, initialHeight);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
+    renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -291,23 +294,32 @@ export function ExperienceWorkflow3D({
       envTarget = null;
     }
 
+    const initResponsiveFrame = computeResponsiveCameraFrame(
+      initialWidth,
+      initialHeight,
+      overviewModeRef.current
+    );
     const camera = new THREE.PerspectiveCamera(
-      36,
+      initResponsiveFrame.fov,
       initialWidth / initialHeight,
       0.1,
       180
     );
     const initCamera = interpolateTimelineMapCamera(scrollProgressRef.current);
-    camera.position.set(
-      initCamera.cameraPos.x,
-      initCamera.cameraPos.y,
-      initCamera.cameraPos.z
+    const initLook = {
+      x: initCamera.lookTarget.x,
+      y: initCamera.lookTarget.y + initResponsiveFrame.lookYOffset,
+      z: initCamera.lookTarget.z,
+    };
+    const initPos = applyOrbitAndZoomOffset(
+      initCamera.cameraPos,
+      initLook,
+      0,
+      0,
+      initResponsiveFrame.distanceMultiplier
     );
-    _currentLook.set(
-      initCamera.lookTarget.x,
-      initCamera.lookTarget.y,
-      initCamera.lookTarget.z
-    );
+    camera.position.set(initPos.x, initPos.y, initPos.z);
+    _currentLook.set(initLook.x, initLook.y, initLook.z);
     camera.lookAt(_currentLook);
 
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -359,7 +371,12 @@ export function ExperienceWorkflow3D({
 
     // 3. High-Res PBR Topographical Terrain with Mineral Normal & Roughness Maps
     const terrainMaps = createRealisticTerrainMaps(maxAniso);
-    const terrainGeo = new THREE.PlaneGeometry(94, 62, 172, 106);
+    const terrainGeo = new THREE.PlaneGeometry(
+      94,
+      62,
+      isSoftwareGl ? 88 : 168,
+      isSoftwareGl ? 56 : 104
+    );
     terrainGeo.rotateX(-Math.PI / 2);
     const posAttr = terrainGeo.attributes.position;
     const vertColors = new Float32Array(posAttr.count * 3);
@@ -423,8 +440,8 @@ export function ExperienceWorkflow3D({
     scene.add(mountainMesh);
 
     // 5. Realistic Animated Canyon River Surface
-    const riverSegsZ = 96;
-    const riverSegsX = 14;
+    const riverSegsZ = isSoftwareGl ? 36 : 96;
+    const riverSegsX = isSoftwareGl ? 8 : 14;
     const riverGeo = new THREE.PlaneGeometry(2.6, 48, riverSegsX, riverSegsZ);
     riverGeo.rotateX(-Math.PI / 2);
     const rPos = riverGeo.attributes.position;
@@ -485,7 +502,13 @@ export function ExperienceWorkflow3D({
       eastDeparture,
     ];
     const roadCurve = new THREE.CatmullRomCurve3(roadPointsWithBridge);
-    const roadGeo = new THREE.TubeGeometry(roadCurve, 210, 0.35, 10, false);
+    const roadGeo = new THREE.TubeGeometry(
+      roadCurve,
+      isSoftwareGl ? 110 : 210,
+      0.35,
+      isSoftwareGl ? 7 : 10,
+      false
+    );
     roadGeo.scale(1, 0.12, 1);
 
     const roadMaps = createRealisticAsphaltMaps(maxAniso);
@@ -862,7 +885,6 @@ export function ExperienceWorkflow3D({
     const haloGeo = new THREE.TorusGeometry(1.04, 0.016, 10, 48);
     haloGeo.rotateX(Math.PI / 2);
     const gyroGeo = new THREE.TorusGeometry(0.38, 0.015, 8, 36);
-    const spireGeo = new THREE.CylinderGeometry(0.014, 0.024, 0.34, 8);
     const shadowDiscGeo = new THREE.CircleGeometry(1.36, 32);
     shadowDiscGeo.rotateX(-Math.PI / 2);
     const plaqueGeo = new THREE.PlaneGeometry(0.76, 0.255);
@@ -928,6 +950,22 @@ export function ExperienceWorkflow3D({
       clearcoatRoughness: 0.08,
       envMapIntensity: 1.5,
     });
+    const warmOfficeBoxMats = [
+      warmOfficeFacadeMat,
+      warmOfficeFacadeMat,
+      darkSteelMat,
+      darkSteelMat,
+      warmOfficeFacadeMat,
+      warmOfficeFacadeMat,
+    ];
+    const coolOfficeBoxMats = [
+      coolOfficeFacadeMat,
+      coolOfficeFacadeMat,
+      darkSteelMat,
+      darkSteelMat,
+      coolOfficeFacadeMat,
+      coolOfficeFacadeMat,
+    ];
     const warmInteriorMat = new THREE.MeshStandardMaterial({
       color: 0xffe4bc,
       emissive: 0xffa852,
@@ -963,6 +1001,7 @@ export function ExperienceWorkflow3D({
       const wallMat = isExperience ? concreteWallWarmMat : concreteWallCoolMat;
       const trimMat = isExperience ? bronzeTrimMat : brushedSteelMat;
       const curtainMat = isExperience ? warmOfficeFacadeMat : coolOfficeFacadeMat;
+      const curtainBoxMats = isExperience ? warmOfficeBoxMats : coolOfficeBoxMats;
       const coreGlowMat = isExperience ? warmInteriorMat : coolInteriorMat;
 
       const group = new THREE.Group();
@@ -981,7 +1020,7 @@ export function ExperienceWorkflow3D({
       interactables.push(plinth);
 
       // Front architectural entrance glass canopy & lit lobby step
-      const entranceLobby = new THREE.Mesh(blockGeo, curtainMat);
+      const entranceLobby = new THREE.Mesh(blockGeo, curtainBoxMats);
       entranceLobby.scale.set(1.35, 0.36, 0.72);
       entranceLobby.position.set(0, 0.34, 0.56);
       group.add(entranceLobby);
@@ -1000,7 +1039,7 @@ export function ExperienceWorkflow3D({
           const px = Math.cos(ang) * 0.44;
           const pz = Math.sin(ang) * 0.44;
 
-          const wing = new THREE.Mesh(blockGeo, curtainMat);
+          const wing = new THREE.Mesh(blockGeo, curtainBoxMats);
           wing.scale.set(1.32, 1.65, 1.32);
           wing.position.set(px, 0.62, pz);
           wing.castShadow = !isSoftwareGl;
@@ -1019,7 +1058,7 @@ export function ExperienceWorkflow3D({
           parapet.position.set(px, 1.03, pz);
           group.add(parapet);
         }
-        const atrium = new THREE.Mesh(blockGeo, warmOfficeFacadeMat);
+        const atrium = new THREE.Mesh(blockGeo, warmOfficeBoxMats);
         atrium.scale.set(1.42, 1.25, 1.42);
         atrium.position.set(0, 0.54, 0);
         group.add(atrium);
@@ -1027,7 +1066,7 @@ export function ExperienceWorkflow3D({
       } else if (station.id === 'zomit') {
         // 02 Zomit Campus: Twin 5-Story Glass Corporate Towers + Double-Height Skybridge
         for (const ox of [-0.42, 0.42]) {
-          const tower = new THREE.Mesh(blockGeo, curtainMat);
+          const tower = new THREE.Mesh(blockGeo, curtainBoxMats);
           tower.scale.set(1.52, 2.08, 1.62);
           tower.position.set(ox, 0.72, 0);
           tower.castShadow = !isSoftwareGl;
@@ -1048,7 +1087,7 @@ export function ExperienceWorkflow3D({
           crownFrame.position.set(ox, 1.19, 0);
           group.add(crownFrame);
         }
-        const skyBridge = new THREE.Mesh(blockGeo, curtainMat);
+        const skyBridge = new THREE.Mesh(blockGeo, curtainBoxMats);
         skyBridge.scale.set(2.45, 0.46, 0.78);
         skyBridge.position.set(0, 0.92, 0);
         skyBridge.userData = { stationId: station.id, stationIndex: idx };
@@ -1065,7 +1104,7 @@ export function ExperienceWorkflow3D({
         group.add(baseFloor);
         interactables.push(baseFloor);
 
-        const glassUpper = new THREE.Mesh(blockGeo, curtainMat);
+        const glassUpper = new THREE.Mesh(blockGeo, curtainBoxMats);
         glassUpper.scale.set(2.45, 1.18, 1.55);
         glassUpper.position.set(-0.04, 0.78, 0.02);
         glassUpper.castShadow = !isSoftwareGl;
@@ -1081,7 +1120,7 @@ export function ExperienceWorkflow3D({
         crownHeight = 1.4;
       } else if (station.id === 'blueprint-data-pipeline') {
         // 04 Data Pipeline Center: Glass Telemetry Office + Twin Stainless Data Reactors
-        const controlHall = new THREE.Mesh(blockGeo, curtainMat);
+        const controlHall = new THREE.Mesh(blockGeo, curtainBoxMats);
         controlHall.scale.set(2.35, 1.15, 1.45);
         controlHall.position.set(0, 0.5, -0.05);
         controlHall.castShadow = !isSoftwareGl;
@@ -1130,7 +1169,7 @@ export function ExperienceWorkflow3D({
         [0.85, 1.25, 1.65, 2.05].forEach((hScale, bIdx) => {
           const bar = new THREE.Mesh(
             blockGeo,
-            bIdx % 2 === 0 ? curtainMat : brushedSteelMat
+            bIdx % 2 === 0 ? curtainBoxMats : brushedSteelMat
           );
           bar.scale.set(0.62, hScale, 1.18);
           bar.position.set(-0.39 + bIdx * 0.26, 0.45 + (0.44 * hScale) / 2, 0.02);
@@ -1145,7 +1184,7 @@ export function ExperienceWorkflow3D({
         ring.position.set(0.18, 1.22, -0.05);
         group.add(ring);
         kineticSpinners.push(ring);
-        crownHeight = 1.56;
+        crownHeight = 1.44;
       } else if (station.id === 'blueprint-ml-prediction') {
         // 06 ML Research Observatory: Circular Curtain-Wall Pavilion + Brushed Titanium Dome
         const baseDrum = new THREE.Mesh(siloGeo, curtainMat);
@@ -1173,7 +1212,7 @@ export function ExperienceWorkflow3D({
         g1.rotation.set(0.55, 0.2, 0);
         group.add(g1);
         kineticSpinners.push(g1);
-        crownHeight = 1.56;
+        crownHeight = 1.44;
       } else {
         // 07 Cloud Platform HQ: Hyperscale Curtain-Wall High-Rise Campus
         const offsets = [-0.46, -0.22, 0.02, 0.26, 0.48];
@@ -1182,7 +1221,7 @@ export function ExperienceWorkflow3D({
           const hScale = heights[rIdx];
           const tower = new THREE.Mesh(
             blockGeo,
-            rIdx === 2 || rIdx === 0 ? curtainMat : wallMat
+            rIdx === 2 || rIdx === 0 ? curtainBoxMats : wallMat
           );
           tower.scale.set(0.74, hScale, 1.65);
           tower.position.set(ox, 0.28 + (0.44 * hScale) / 2, 0);
@@ -1191,48 +1230,45 @@ export function ExperienceWorkflow3D({
           group.add(tower);
           interactables.push(tower);
 
-          const glassBand = new THREE.Mesh(blockGeo, curtainMat);
+          const glassBand = new THREE.Mesh(blockGeo, curtainBoxMats);
           glassBand.scale.set(0.78, hScale * 0.72, 1.68);
           glassBand.position.set(ox, 0.28 + (0.44 * hScale) / 2, 0);
           group.add(glassBand);
         });
-        crownHeight = 1.65;
+        crownHeight = 1.48;
       }
 
-      // Mount Architectural Monument Company Sign on Dual Steel Stanchions (01–03)
-      if (
-        station.id === 'camdell' ||
-        station.id === 'zomit' ||
-        station.id === 'wipeduck'
-      ) {
-        const pTex = createCompanyPlaqueTexture(station.id, maxAniso);
-        plaqueTextures.push(pTex);
-        const pMat = new THREE.MeshStandardMaterial({
-          map: pTex,
-          roughness: 0.34,
-          metalness: 0.45,
-        });
-        plaqueMaterials.push(pMat);
+      // Mount Architectural Monument Sign on Dual Steel Stanchions for every campus (01–07)
+      const pTex = createStationPlaqueTexture(
+        station.id as StationPlaqueId,
+        maxAniso
+      );
+      plaqueTextures.push(pTex);
+      const pMat = new THREE.MeshStandardMaterial({
+        map: pTex,
+        roughness: 0.34,
+        metalness: 0.45,
+      });
+      plaqueMaterials.push(pMat);
 
-        for (const sx of [-0.26, 0.26]) {
-          const leg = new THREE.Mesh(stanchionGeo, darkSteelMat);
-          leg.position.set(sx, 0.29, 0.92);
-          group.add(leg);
-        }
-
-        const plaqueStand = new THREE.Mesh(plaqueFrameGeo, brushedSteelMat);
-        plaqueStand.position.set(0, 0.42, 0.92);
-        plaqueStand.rotation.x = -0.18;
-        plaqueStand.castShadow = !isSoftwareGl;
-        group.add(plaqueStand);
-
-        const plaqueFace = new THREE.Mesh(plaqueGeo, pMat);
-        plaqueFace.position.set(0, 0.425, 0.945);
-        plaqueFace.rotation.x = -0.18;
-        plaqueFace.userData = { stationId: station.id, stationIndex: idx };
-        group.add(plaqueFace);
-        interactables.push(plaqueFace);
+      for (const sx of [-0.26, 0.26]) {
+        const leg = new THREE.Mesh(stanchionGeo, darkSteelMat);
+        leg.position.set(sx, 0.29, 0.92);
+        group.add(leg);
       }
+
+      const plaqueStand = new THREE.Mesh(plaqueFrameGeo, brushedSteelMat);
+      plaqueStand.position.set(0, 0.42, 0.92);
+      plaqueStand.rotation.x = -0.18;
+      plaqueStand.castShadow = !isSoftwareGl;
+      group.add(plaqueStand);
+
+      const plaqueFace = new THREE.Mesh(plaqueGeo, pMat);
+      plaqueFace.position.set(0, 0.425, 0.945);
+      plaqueFace.rotation.x = -0.18;
+      plaqueFace.userData = { stationId: station.id, stationIndex: idx };
+      group.add(plaqueFace);
+      interactables.push(plaqueFace);
 
       // Clean Subtle Architectural Terrace Perimeter Ring
       const hMat = new THREE.MeshStandardMaterial({
@@ -1250,14 +1286,9 @@ export function ExperienceWorkflow3D({
       halos.push(halo);
       interactables.push(halo);
 
-      // Architectural Rooftop Lightning Mast Finial
-      const spire = new THREE.Mesh(spireGeo, brushedSteelMat);
-      spire.position.y = crownHeight - 0.14;
-      group.add(spire);
-
       scene.add(group);
       pinAnchors.push(
-        new THREE.Vector3(station.x, groundY + crownHeight + 0.18, station.z)
+        new THREE.Vector3(station.x, groundY + crownHeight + 0.08, station.z)
       );
     });
 
@@ -1298,10 +1329,31 @@ export function ExperienceWorkflow3D({
       const height = container?.clientHeight ?? 0;
       if (width <= 0 || height <= 0) return;
 
+      const isOverview = overviewModeRef.current;
+      const activeIdx = activeIndexRef.current;
+      const safePadX = isOverview ? 28 : 42;
+      const safeTop = isOverview ? 44 : 44;
+      const safeBottom = height - (isOverview ? 60 : 66);
+
       for (let i = 0; i < TIMELINE_MAP_STATIONS.length; i += 1) {
         const station = TIMELINE_MAP_STATIONS[i];
         const el = pinRefs.current[station.id];
         if (!el) continue;
+
+        const isActive = i === activeIdx;
+
+        // In close-up office showcase mode, hide distant background offices so they never float over the top edge
+        if (!isOverview && !isActive) {
+          const distToFocus = Math.hypot(
+            station.x - _currentLook.x,
+            station.z - _currentLook.z
+          );
+          if (distToFocus > 4.2) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            continue;
+          }
+        }
 
         _projVec.copy(pinAnchors[i]).project(camera);
         if (_projVec.z < -1 || _projVec.z > 1) {
@@ -1309,9 +1361,29 @@ export function ExperienceWorkflow3D({
           el.style.pointerEvents = 'none';
           continue;
         }
-        const px = (_projVec.x * 0.5 + 0.5) * width;
-        const py = (-_projVec.y * 0.5 + 0.5) * height;
-        const inBounds = px > -40 && px < width + 40 && py > -20 && py < height + 20;
+        const rawPx = (_projVec.x * 0.5 + 0.5) * width;
+        const rawPy = (-_projVec.y * 0.5 + 0.5) * height;
+
+        // Keep the active station's pin cleanly framed inside the viewport even on tall buildings or short screens
+        const px = isActive
+          ? Math.max(safePadX, Math.min(width - safePadX, rawPx))
+          : rawPx;
+        const py = isActive
+          ? Math.max(safeTop + 12, Math.min(safeBottom, rawPy))
+          : rawPy;
+
+        const hitsTopCornerHud =
+          !isActive &&
+          py < 74 &&
+          (px < 230 || px > width - 230);
+
+        const inBounds =
+          isActive ||
+          (!hitsTopCornerHud &&
+            px >= safePadX &&
+            px <= width - safePadX &&
+            py >= safeTop &&
+            py <= safeBottom);
         el.style.opacity = inBounds ? '1' : '0';
         el.style.pointerEvents = inBounds ? 'auto' : 'none';
         el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -100%)`;
@@ -1321,6 +1393,18 @@ export function ExperienceWorkflow3D({
     function updateSceneAndCheckSettled(dt: number): boolean {
       elapsedSim += dt;
 
+      const vpW = Math.max(container?.clientWidth ?? 240, 240);
+      const vpH = Math.max(container?.clientHeight ?? 200, 200);
+      const responsiveFrame = computeResponsiveCameraFrame(
+        vpW,
+        vpH,
+        overviewModeRef.current
+      );
+      if (Math.abs(camera.fov - responsiveFrame.fov) > 0.1) {
+        camera.fov = responsiveFrame.fov;
+        camera.updateProjectionMatrix();
+      }
+
       let baseCam: { x: number; y: number; z: number };
       let baseLook: { x: number; y: number; z: number };
       let dwellFactor = 1;
@@ -1328,12 +1412,20 @@ export function ExperienceWorkflow3D({
       if (overviewModeRef.current) {
         const preset = getTimelineMapCameraPreset(0, true);
         baseCam = preset.cameraPos;
-        baseLook = preset.lookTarget;
+        baseLook = {
+          x: preset.lookTarget.x,
+          y: preset.lookTarget.y + responsiveFrame.lookYOffset,
+          z: preset.lookTarget.z,
+        };
         dwellFactor = 0.35;
       } else {
         const camState = interpolateTimelineMapCamera(scrollProgressRef.current);
         baseCam = camState.cameraPos;
-        baseLook = camState.lookTarget;
+        baseLook = {
+          x: camState.lookTarget.x,
+          y: camState.lookTarget.y + responsiveFrame.lookYOffset,
+          z: camState.lookTarget.z,
+        };
         dwellFactor = camState.dwellFactor;
       }
 
@@ -1348,7 +1440,10 @@ export function ExperienceWorkflow3D({
 
       const combinedYaw = userYawRef.current + autoOrbitAngles.yawRad;
       const combinedPitch = userPitchRef.current + autoOrbitAngles.pitchRad;
-      const combinedZoom = userZoomRef.current * autoOrbitAngles.zoomScale;
+      const combinedZoom =
+        userZoomRef.current *
+        autoOrbitAngles.zoomScale *
+        responsiveFrame.distanceMultiplier;
 
       const orbitedCam = applyOrbitAndZoomOffset(
         baseCam,
@@ -1477,9 +1572,7 @@ export function ExperienceWorkflow3D({
         try {
           settled = updateSceneAndCheckSettled(dt);
           renderer.render(scene, camera);
-          if (!isSoftwareGl) {
-            syncProjectedPins();
-          }
+          syncProjectedPins();
           hasRenderedInitialFrame = true;
         } catch {
           disposed = true;
@@ -1489,9 +1582,6 @@ export function ExperienceWorkflow3D({
         }
 
         const done = () => {
-          if (isSoftwareGl && !disposed) {
-            syncProjectedPins();
-          }
           renderBusy = false;
           if (!disposed && (renderDirty || !settled) && isContainerInViewport()) {
             requestRender();
@@ -1507,8 +1597,10 @@ export function ExperienceWorkflow3D({
 
     const handleResize = () => {
       if (!container || disposed) return;
-      const w = Math.max(container.clientWidth, 320);
-      const h = Math.max(container.clientHeight, 340);
+      const w = Math.max(container.clientWidth, 240);
+      const h = Math.max(container.clientHeight, 200);
+      const rf = computeResponsiveCameraFrame(w, h, overviewModeRef.current);
+      camera.fov = rf.fov;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -1522,51 +1614,89 @@ export function ExperienceWorkflow3D({
     let dragMovedDist = 0;
     let suppressNextClick = false;
     let activePointerId: number | null = null;
+    let activePointerType = 'mouse';
+    let touchOrbitLocked = false;
 
     const handlePointerDown = (event: PointerEvent) => {
       if (event.button !== 0 && event.pointerType === 'mouse') return;
       activePointerId = event.pointerId;
-      isDraggingRef.current = true;
+      activePointerType = event.pointerType;
       dragStartX = event.clientX;
       dragStartY = event.clientY;
       dragLastX = event.clientX;
       dragLastY = event.clientY;
       dragMovedDist = 0;
-      renderer.domElement.style.cursor = 'grabbing';
-      try {
-        renderer.domElement.setPointerCapture(event.pointerId);
-      } catch {
-        // Ignore capture failure on synthetic events
+      touchOrbitLocked = false;
+
+      if (event.pointerType === 'mouse') {
+        isDraggingRef.current = true;
+        renderer.domElement.style.cursor = 'grabbing';
+        try {
+          renderer.domElement.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore capture failure on synthetic events
+        }
       }
     };
 
     const handlePointerMove = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
 
-      if (isDraggingRef.current && activePointerId === event.pointerId) {
+      if (activePointerId === event.pointerId) {
+        const totalDx = event.clientX - dragStartX;
+        const totalDy = event.clientY - dragStartY;
         const dx = event.clientX - dragLastX;
         const dy = event.clientY - dragLastY;
         dragLastX = event.clientX;
         dragLastY = event.clientY;
-        dragMovedDist = Math.hypot(
-          event.clientX - dragStartX,
-          event.clientY - dragStartY
-        );
+        dragMovedDist = Math.hypot(totalDx, totalDy);
 
-        userYawRef.current -= (dx / Math.max(rect.width, 320)) * 3.6;
-        userPitchRef.current = Math.max(
-          -0.58,
-          Math.min(0.62, userPitchRef.current - (dy / Math.max(rect.height, 260)) * 2.2)
-        );
-        if (dragMovedDist > 6) {
+        // On touch screens, allow vertical swipes to scroll the page smoothly; only orbit on clear horizontal swipes
+        if (activePointerType !== 'mouse') {
+          if (!touchOrbitLocked) {
+            if (dragMovedDist < 10) return;
+            if (Math.abs(totalDx) > Math.abs(totalDy) * 1.2) {
+              touchOrbitLocked = true;
+              isDraggingRef.current = true;
+            } else {
+              // Vertical scroll gesture — release pointer tracking immediately
+              activePointerId = null;
+              isDraggingRef.current = false;
+              return;
+            }
+          }
+          userYawRef.current -= (dx / Math.max(rect.width, 280)) * 3.2;
           suppressNextClick = true;
           setHasCustomOrbit(true);
+          requestRender();
+          return;
         }
-        requestRender();
-        return;
+
+        if (isDraggingRef.current) {
+          userYawRef.current -= (dx / Math.max(rect.width, 320)) * 3.6;
+          userPitchRef.current = Math.max(
+            -0.58,
+            Math.min(
+              0.62,
+              userPitchRef.current - (dy / Math.max(rect.height, 260)) * 2.2
+            )
+          );
+          if (dragMovedDist > 6) {
+            suppressNextClick = true;
+            setHasCustomOrbit(true);
+          }
+          requestRender();
+          return;
+        }
       }
 
-      if (isSoftwareGl || prefersReducedMotion) return;
+      if (
+        event.pointerType !== 'mouse' ||
+        isSoftwareGl ||
+        prefersReducedMotion
+      ) {
+        return;
+      }
       pointerOffsetX =
         ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 1.0;
       pointerOffsetY =
@@ -1595,6 +1725,7 @@ export function ExperienceWorkflow3D({
     const endDrag = (event: PointerEvent) => {
       if (activePointerId !== event.pointerId) return;
       isDraggingRef.current = false;
+      touchOrbitLocked = false;
       activePointerId = null;
       renderer.domElement.style.cursor = 'grab';
       try {
@@ -1779,7 +1910,6 @@ export function ExperienceWorkflow3D({
       domeGeo.dispose();
       haloGeo.dispose();
       gyroGeo.dispose();
-      spireGeo.dispose();
       shadowDiscGeo.dispose();
       plaqueGeo.dispose();
       plaqueFrameGeo.dispose();
@@ -1942,32 +2072,83 @@ export function ExperienceWorkflow3D({
         </div>
       )}
 
-      {/* Whisper-Quiet Top-Left Wayfinder Text + Subtle Orbit Hint */}
-      <div className="pointer-events-none absolute inset-x-4 top-3.5 z-20 flex items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0B0F15]/60 px-3 py-1 font-mono text-[11px] text-[#E5DFD2]">
-          <span className="tabular-nums text-[#E08A3C]">
+      {/* Whisper-Quiet Top Wayfinder & Compact Mobile Camera Rail */}
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-start justify-between gap-2 sm:inset-x-4 sm:top-3.5">
+        <button
+          type="button"
+          onClick={() => setDrawerOpen((prev) => !prev)}
+          aria-expanded={drawerOpen}
+          aria-label={`Inspect ${activePayload.shortTitle} details`}
+          className="pointer-events-auto inline-flex max-w-[calc(100%-3.25rem)] items-center gap-1.5 rounded-full border border-white/12 bg-[#0B0F15]/68 px-3 py-1.5 font-mono text-[11px] text-[#E5DFD2] transition-colors hover:border-[#E08A3C]/70 sm:max-w-none sm:gap-2 sm:py-1"
+        >
+          <span className="shrink-0 tabular-nums text-[#E08A3C]">
             {currentStation.code} / 07
           </span>
           <span className="text-white/35">·</span>
-          <span>{activePayload.shortTitle}</span>
-        </div>
+          <span className="truncate">{activePayload.shortTitle}</span>
+        </button>
 
+        {/* Desktop subtle gesture hint */}
         <span className="hidden rounded-full border border-white/8 bg-[#0B0F15]/48 px-2.5 py-1 font-mono text-[10px] text-[#9EA6B2] md:inline-block">
           Drag to orbit · Scroll to travel
         </span>
+
+        {/* Mobile compact vertical orbit/zoom rail (keeps bottom dock 100% overflow-free on phones) */}
+        <div
+          aria-label="Mobile camera zoom and orbit controls"
+          className="pointer-events-auto flex flex-col items-center gap-1 rounded-full border border-white/12 bg-[#0B0F15]/74 p-1 sm:hidden"
+        >
+          <button
+            type="button"
+            onClick={() => adjustZoom(-0.18)}
+            aria-label="Zoom in on office"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#C8CDD6] active:text-[#E08A3C]"
+          >
+            <ZoomIn className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => adjustZoom(0.18)}
+            aria-label="Zoom out"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#C8CDD6] active:text-[#E08A3C]"
+          >
+            <ZoomOut className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setAutoOrbit((prev) => !prev)}
+            aria-label={autoOrbit ? 'Pause automatic office pan' : 'Resume automatic office pan'}
+            aria-pressed={autoOrbit}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${
+              autoOrbit ? 'text-[#E08A3C]' : 'text-[#8D95A2]'
+            }`}
+          >
+            <Orbit className="h-3.5 w-3.5" />
+          </button>
+          {hasCustomOrbit && (
+            <button
+              type="button"
+              onClick={resetCameraOrbit}
+              aria-label="Reset camera angle and zoom"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#E5DFD2]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Minimalist Single-Line Hover Cue */}
       {hoveredStation && hoveredPayload && !drawerOpen && (
         <div
           data-testid="map-hover-card"
-          className="pointer-events-none absolute bottom-16 left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 overflow-hidden rounded-full border border-white/12 bg-[#0B0F15]/78 px-3.5 py-1.5 font-mono text-[11px] text-[#E5DFD2]"
+          className="pointer-events-none absolute bottom-16 left-1/2 z-30 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 overflow-hidden rounded-full border border-white/12 bg-[#0B0F15]/78 px-3.5 py-1.5 font-mono text-[11px] text-[#E5DFD2]"
         >
           {renderMapStationIcon(hoveredStation.id, 'h-3.5 w-3.5 shrink-0')}
           <span className="truncate font-medium text-[#F4F1EA]">
             {hoveredPayload.title}
           </span>
-          <span className="shrink-0 text-white/25 hidden sm:inline">·</span>
+          <span className="hidden shrink-0 text-white/25 sm:inline">·</span>
           <span className="hidden truncate text-[#9EA6B2] sm:inline">
             {hoveredPayload.roleOrCategory}
           </span>
@@ -1980,7 +2161,7 @@ export function ExperienceWorkflow3D({
           data-testid="map-detail-drawer"
           role="region"
           aria-label={`${activePayload.title} station details`}
-          className="absolute bottom-16 right-4 z-30 max-h-[calc(100%-5.25rem)] w-[calc(100%-2rem)] max-w-[392px] overflow-y-auto rounded-sm border border-white/14 bg-[#0B0F15]/92 p-4 text-[#F4F1EA] sm:right-5 sm:p-5"
+          className="absolute inset-x-3 bottom-14 z-30 max-h-[58%] overflow-y-auto rounded-sm border border-white/14 bg-[#0B0F15]/94 p-4 text-[#F4F1EA] sm:inset-x-auto sm:bottom-16 sm:right-5 sm:max-h-[calc(100%-5.5rem)] sm:w-[392px] sm:p-5"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-1 items-start gap-2.5">
@@ -2001,7 +2182,7 @@ export function ExperienceWorkflow3D({
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close station details drawer"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[#9EA6B2] transition-colors hover:text-[#F4F1EA]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-[#9EA6B2] transition-colors hover:text-[#F4F1EA]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -2032,7 +2213,7 @@ export function ExperienceWorkflow3D({
                 <button
                   type="button"
                   onClick={() => onSelectProject(activePayload.project!)}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#E08A3C] transition-colors hover:text-[#F4F1EA]"
+                  className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-[#E08A3C] transition-colors hover:text-[#F4F1EA]"
                 >
                   <span>Case Study</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -2044,7 +2225,7 @@ export function ExperienceWorkflow3D({
                   key={essay.slug}
                   type="button"
                   onClick={() => onNavigateJournalSlug(essay.slug)}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#B6BDC8] transition-colors hover:text-[#F4F1EA]"
+                  className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-[#B6BDC8] transition-colors hover:text-[#F4F1EA]"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
                   <span>Essay</span>
@@ -2055,21 +2236,24 @@ export function ExperienceWorkflow3D({
         </div>
       )}
 
-      {/* Subtle Minimalist Bottom Route Scrubber */}
-      <div className="pointer-events-none absolute bottom-4 inset-x-4 z-20 flex justify-center">
-        <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0B0F15]/68 px-2.5 py-1">
+      {/* Subtle Minimalist Bottom Route Scrubber (Overflow-Free on Mobile, Tablet & Desktop) */}
+      <div className="pointer-events-none absolute inset-x-2 bottom-3 z-20 flex justify-center sm:inset-x-4 sm:bottom-4">
+        <div
+          data-testid="map-route-dock"
+          className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-full border border-white/12 bg-[#0B0F15]/74 px-2 py-1 sm:gap-1.5 sm:px-2.5"
+        >
           <button
             type="button"
             onClick={() => stepStation(-1)}
             aria-label="Previous stop on 3D map"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#9EA6B2] transition-colors hover:text-[#F4F1EA]"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9EA6B2] transition-colors hover:text-[#F4F1EA] sm:h-6 sm:w-6"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
 
           <div
             aria-label="Jump to milestone along 3D route"
-            className="flex items-center gap-1 px-1"
+            className="flex items-center gap-0.5 px-0.5 sm:gap-1 sm:px-1"
           >
             {TIMELINE_MAP_STATIONS.map((station) => {
               const isCurrent = station.id === currentStation.id;
@@ -2085,11 +2269,11 @@ export function ExperienceWorkflow3D({
                   }}
                   title={`${station.code} ${station.title}`}
                   aria-label={`Jump to ${station.code} ${station.title}`}
-                  className={`inline-flex h-6 items-center justify-center rounded-full px-1.5 transition-all ${
+                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all sm:h-6 sm:w-auto sm:px-1.5 ${
                     isCurrent
                       ? isBp
-                        ? 'bg-[#56B4E9]/18 text-[#E5F4FF]'
-                        : 'bg-[#E08A3C]/18 text-[#F4F1EA]'
+                        ? 'bg-[#56B4E9]/22 text-[#E5F4FF]'
+                        : 'bg-[#E08A3C]/22 text-[#F4F1EA]'
                       : 'text-[#8D95A2] hover:text-[#F4F1EA]'
                   }`}
                 >
@@ -2103,14 +2287,20 @@ export function ExperienceWorkflow3D({
             type="button"
             onClick={() => stepStation(1)}
             aria-label="Next stop on 3D map"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#9EA6B2] transition-colors hover:text-[#F4F1EA]"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#9EA6B2] transition-colors hover:text-[#F4F1EA] sm:h-6 sm:w-6"
           >
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
 
-          <span className="mx-0.5 h-3.5 w-px bg-white/12" aria-hidden="true" />
+          <span
+            className="mx-0.5 hidden h-3.5 w-px bg-white/12 sm:inline-block"
+            aria-hidden="true"
+          />
 
-          <div className="flex items-center gap-0.5" aria-label="Camera orbit and zoom controls">
+          <div
+            className="hidden items-center gap-0.5 sm:flex"
+            aria-label="Camera orbit and zoom controls"
+          >
             <button
               type="button"
               onClick={() => adjustZoom(-0.18)}
@@ -2168,13 +2358,13 @@ export function ExperienceWorkflow3D({
               setOverviewMode((prev) => !prev);
             }}
             aria-label={overviewMode ? 'Follow scroll camera' : 'Overview full map'}
-            className={`inline-flex h-6 items-center gap-1 rounded-full px-2 font-mono text-[10px] transition-colors ${
+            className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-1.5 font-mono text-[10px] transition-colors sm:h-6 sm:px-2 ${
               overviewMode
                 ? 'text-[#E08A3C]'
                 : 'text-[#B6BDC8] hover:text-[#F4F1EA]'
             }`}
           >
-            <Maximize2 className="h-3 w-3" />
+            <Maximize2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
             <span className="hidden sm:inline">
               {overviewMode ? 'Follow' : 'Overview'}
             </span>

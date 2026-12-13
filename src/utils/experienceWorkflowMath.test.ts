@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   applyOrbitAndZoomOffset,
+  computeResponsiveCameraFrame,
   computeShowcaseAutoOrbit,
   experienceToLinkedProjectId,
   getTimelineMapCameraPreset,
@@ -76,6 +77,23 @@ test('applyOrbitAndZoomOffset orbits around lookTarget, zooms accurately, and cl
 
   const clampedExtremePitch = applyOrbitAndZoomOffset(base, target, 0, 10, 1);
   assert.ok(clampedExtremePitch.y > target.y);
+});
+
+test('computeResponsiveCameraFrame pulls back camera and widens FOV for portrait phones, tablets, and compact laptops', () => {
+  const mobile = computeResponsiveCameraFrame(390, 780, false);
+  const tablet = computeResponsiveCameraFrame(768, 960, false);
+  const smallLaptop = computeResponsiveCameraFrame(1024, 576, false);
+  const desktop = computeResponsiveCameraFrame(1440, 836, false);
+
+  assert.equal(desktop.fov, 36);
+  assert.equal(desktop.distanceMultiplier, 1);
+  assert.ok(smallLaptop.distanceMultiplier > desktop.distanceMultiplier);
+  assert.ok(tablet.distanceMultiplier > smallLaptop.distanceMultiplier);
+  assert.ok(mobile.distanceMultiplier > tablet.distanceMultiplier);
+  assert.ok(mobile.fov > tablet.fov && tablet.fov > desktop.fov);
+
+  const mobileOverview = computeResponsiveCameraFrame(390, 780, true);
+  assert.ok(mobileOverview.distanceMultiplier >= mobile.distanceMultiplier);
 });
 
 test('computeShowcaseAutoOrbit sweeps smoothly when dwelling and zeroes out mid-flight', () => {

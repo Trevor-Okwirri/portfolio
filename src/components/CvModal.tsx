@@ -49,7 +49,7 @@ export function CvModal({ isOpen, onClose }: CvModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -57,7 +57,7 @@ export function CvModal({ isOpen, onClose }: CvModalProps) {
         aria-modal="true"
         aria-labelledby="cv-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-sm border border-white/15 bg-[#120F0C] p-6 text-[#F5F0E6] sm:p-8"
+        className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-sm border border-white/15 bg-[#120F0C] p-4 text-[#F5F0E6] sm:p-8"
       >
         <div className="flex flex-col gap-4 border-b border-white/12 pb-5 no-print sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
