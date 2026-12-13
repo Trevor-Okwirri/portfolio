@@ -10,7 +10,7 @@ import {
 
 export const portfolioProfile: PortfolioProfile = {
   name: 'Trevor Okwirri',
-  location: 'Kenya',
+  location: 'Nairobi, Kenya',
   headline: 'Software Engineering Foundation. Data-Driven Future.',
   centralStatement:
     'I build software, work with data and engineer systems that turn information into useful outcomes.',
@@ -32,6 +32,8 @@ export const portfolioProfile: PortfolioProfile = {
     'Cloud Infrastructure',
   ],
   email: 'trevorokwirri@gmail.com',
+  phone: null,
+  portfolioUrl: null,
   linkedinUrl: 'https://www.linkedin.com/in/trevor-okwirri-15b692274',
   githubUrl: 'https://github.com/Trevor-Okwirri',
   availabilityConfigured: false,

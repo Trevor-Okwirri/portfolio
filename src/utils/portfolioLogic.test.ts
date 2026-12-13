@@ -10,7 +10,12 @@ import {
   splitSkillsByTrajectory,
   validateContactForm,
 } from './portfolioLogic';
-import { portfolioProfile, projects, skillsCatalog } from '../data/portfolio';
+import {
+  experiences,
+  portfolioProfile,
+  projects,
+  skillsCatalog,
+} from '../data/portfolio';
 
 test('filterProjects separates implemented work and planned blueprints accurately', () => {
   const all = filterProjects(projects, 'all');
@@ -109,11 +114,42 @@ test('buildMailtoHref, buildGmailComposeHref, and formatInquiryEmailPayload enco
   assert.ok(payload.clipboardText.includes('Organization: Observatory Labs'));
 });
 
-test('generatePlainTextCv preserves verified education ongoing status and email', () => {
-  const cv = generatePlainTextCv(portfolioProfile, skillsCatalog);
+test('generatePlainTextCv produces an ATS-compliant resume with links, optional phone, and reverse-chronological roles', () => {
+  const cv = generatePlainTextCv(
+    { ...portfolioProfile, phone: '+254 700 000 000' },
+    skillsCatalog,
+    experiences,
+    projects,
+    'https://trevorokwirri.dev'
+  );
 
   assert.ok(cv.includes('TREVOR OKWIRRI'));
-  assert.ok(cv.includes('trevorokwirri@gmail.com'));
+  assert.ok(cv.includes('Nairobi, Kenya | +254 700 000 000 | trevorokwirri@gmail.com'));
+  assert.ok(cv.includes('Portfolio: https://trevorokwirri.dev'));
+  assert.ok(cv.includes('LinkedIn: https://www.linkedin.com/in/trevor-okwirri-15b692274'));
+  assert.ok(cv.includes('GitHub: https://github.com/Trevor-Okwirri'));
+  assert.ok(cv.includes('PROFESSIONAL SUMMARY'));
+  assert.ok(cv.includes('TECHNICAL SKILLS'));
+  assert.ok(cv.includes('PROFESSIONAL EXPERIENCE'));
+  assert.ok(cv.includes('SELECTED PROJECTS'));
+  assert.ok(cv.includes('EDUCATION'));
   assert.ok(cv.includes('Ongoing Undergraduate Programme'));
-  assert.ok(cv.includes('Camdell'));
+
+  // Reverse-chronological ATS order: most recent role (GDG On Campus JKUAT) before earliest (Wipeduck)
+  const gdgIdx = cv.indexOf('GDG On Campus JKUAT');
+  const zomitIdx = cv.indexOf('Zomit');
+  const wipeduckIdx = cv.indexOf('Wipeduck');
+  assert.ok(gdgIdx > -1 && zomitIdx > -1 && wipeduckIdx > -1);
+  assert.ok(gdgIdx < zomitIdx && zomitIdx < wipeduckIdx);
+
+  // Without phone configured, omits phone cleanly without placeholder text
+  const cvNoPhone = generatePlainTextCv(
+    portfolioProfile,
+    skillsCatalog,
+    experiences,
+    projects,
+    'https://trevorokwirri.dev'
+  );
+  assert.ok(cvNoPhone.includes('Nairobi, Kenya | trevorokwirri@gmail.com'));
 });
+

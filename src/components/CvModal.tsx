@@ -1,8 +1,16 @@
 import { useEffect } from 'react';
 import { Download, Printer, X } from 'lucide-react';
-import { experiences, portfolioProfile, skillsCatalog } from '../data/portfolio';
-import { generatePlainTextCv } from '../utils/portfolioLogic';
-import { BrandLogo } from './BrandLogo';
+import {
+  experiences,
+  portfolioProfile,
+  projects,
+  skillsCatalog,
+} from '../data/portfolio';
+import { SkillDomainId } from '../types/portfolio';
+import {
+  formatDisplayUrl,
+  generatePlainTextCv,
+} from '../utils/portfolioLogic';
 
 interface CvModalProps {
   isOpen: boolean;
@@ -21,35 +29,48 @@ export function CvModal({ isOpen, onClose }: CvModalProps) {
 
   if (!isOpen) return null;
 
+  const portfolioHref =
+    portfolioProfile.portfolioUrl ||
+    (typeof window !== 'undefined' ? window.location.origin : '');
+
   const handleDownloadTxt = () => {
-    const content = generatePlainTextCv(portfolioProfile, skillsCatalog);
+    const content = generatePlainTextCv(
+      portfolioProfile,
+      skillsCatalog,
+      experiences,
+      projects,
+      portfolioHref || null
+    );
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'Trevor_Okwirri_CV.txt';
+    anchor.download = 'Trevor_Okwirri_ATS_Resume.txt';
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
   };
 
-  const productionSkills = skillsCatalog
-    .filter((s) => s.proficiency === 'Production Proven')
-    .map((s) => s.name);
-  const appliedSkills = skillsCatalog
-    .filter((s) => s.proficiency === 'Commercial Applied')
-    .map((s) => s.name);
-  const dataAppliedSkills = skillsCatalog
-    .filter((s) => s.proficiency === 'Data Stack — Applied')
-    .map((s) => s.name);
-  const dataPreProdSkills = skillsCatalog
-    .filter((s) => s.proficiency === 'Data Stack — Pre-Production')
-    .map((s) => s.name);
+  const skillsByDomain = (domain: SkillDomainId): string =>
+    skillsCatalog
+      .filter((s) => s.domain === domain)
+      .map((s) => s.name)
+      .join(', ');
+
+  // ATS standard: reverse-chronological order (most recent role first)
+  const orderedExperiences = [...experiences].reverse();
+  const implementedProjects = projects.filter(
+    (p) => p.status === 'implemented'
+  );
+
+  const phoneHref = portfolioProfile.phone
+    ? `tel:${portfolioProfile.phone.replace(/[^\d+]/g, '')}`
+    : null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-4"
+      className="cv-print-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5"
       onClick={onClose}
     >
       <div
@@ -57,29 +78,33 @@ export function CvModal({ isOpen, onClose }: CvModalProps) {
         aria-modal="true"
         aria-labelledby="cv-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-sm border border-white/15 bg-[#120F0C] p-4 text-[#F5F0E6] sm:p-8"
+        className="cv-print-dialog flex max-h-[92dvh] w-full max-w-[860px] flex-col overflow-hidden rounded-sm border border-white/15 bg-[#120F0C] shadow-2xl"
       >
-        <div className="flex flex-col gap-4 border-b border-white/12 pb-5 no-print sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3.5">
-            <BrandLogo variant="monogram" tone="light" />
-            <div>
-              <p className="font-mono text-xs text-[#E08A3C]">
-                Curriculum Vitae · Verified Profile
-              </p>
-              <h2
-                id="cv-modal-title"
-                className="mt-0.5 font-editorial text-2xl font-medium text-[#F5F0E6]"
-              >
-                {portfolioProfile.name}
-              </h2>
-            </div>
+        {/* Slim Non-Printing Action Toolbar */}
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-white/12 bg-[#14110E] px-4 py-3 text-[#F5F0E6] sm:px-6">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#E08A3C]">
+              ATS-Compliant Resume
+            </p>
+            <p className="text-xs text-[#A3998B]">
+              Single-column layout · Parse-safe PDF &amp; plain-text export
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => window.print()}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-sm bg-[#F5F0E6] px-3.5 py-2 text-xs font-semibold text-[#0D0B09] transition-colors hover:bg-[#E08A3C]"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Print / Save PDF</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleDownloadTxt}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm bg-[#F5F0E6] px-4 py-2 text-xs font-semibold text-[#0D0B09] hover:bg-[#E08A3C]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-sm border border-white/18 bg-[#0D0B09] px-3.5 py-2 text-xs font-medium text-[#F5F0E6] transition-colors hover:border-[#E08A3C] hover:text-[#E08A3C]"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Download .TXT</span>
@@ -87,146 +112,248 @@ export function CvModal({ isOpen, onClose }: CvModalProps) {
 
             <button
               type="button"
-              onClick={() => window.print()}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-white/15 bg-[#090B0E] px-3.5 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#F05A36]"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              <span>Print / PDF</span>
-            </button>
-
-            <button
-              type="button"
               onClick={onClose}
-              aria-label="Close CV preview"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-white/15 bg-[#090B0E] text-[#F4F1EA] hover:border-[#F05A36]"
+              aria-label="Close ATS resume preview"
+              className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-sm border border-white/18 bg-[#0D0B09] text-[#F5F0E6] transition-colors hover:border-[#E08A3C] hover:text-[#E08A3C]"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <div className="mt-6 space-y-6 text-sm text-[#D6D9DF]">
-          <div className="border-b border-white/10 pb-4">
-            <p className="font-medium text-[#F4F1EA]">
-              {portfolioProfile.headline}
-            </p>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#9EA6B2]">
-              <span>
-                {portfolioProfile.location} · {portfolioProfile.email}
-              </span>
-              {portfolioProfile.linkedinUrl && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <a
-                    href={portfolioProfile.linkedinUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline hover:text-[#E08A3C]"
-                  >
-                    LinkedIn
-                  </a>
-                </>
-              )}
-              {portfolioProfile.githubUrl && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <a
-                    href={portfolioProfile.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline hover:text-[#E08A3C]"
-                  >
-                    GitHub
-                  </a>
-                </>
-              )}
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-[#A6AEBA]">
-              {portfolioProfile.heroSummary}
-            </p>
-          </div>
+        {/* Scrollable White Paper ATS Document */}
+        <div className="overflow-y-auto bg-[#E8E5DF] p-3 sm:p-6">
+          <article className="cv-print-sheet mx-auto max-w-[794px] bg-white px-6 py-8 font-sans text-[#111827] shadow-sm sm:px-11 sm:py-10">
+            {/* ATS Header — Plain Single Column, Visible Clickable URLs, Zero Decorative Icons */}
+            <header className="border-b-2 border-[#111827] pb-4 text-left">
+              <h1
+                id="cv-modal-title"
+                className="font-sans text-2xl font-bold tracking-tight text-[#111827] uppercase sm:text-[26px]"
+              >
+                {portfolioProfile.name}
+              </h1>
+              <p className="mt-1 text-[13.5px] font-semibold text-[#1F2937]">
+                Software Engineer | Data Engineering &amp; Cloud Infrastructure
+              </p>
 
-          <div>
-            <h3 className="font-mono text-xs text-[#F05A36]">Education</h3>
-            <p className="mt-2 font-semibold text-[#F4F1EA]">
-              {portfolioProfile.education.degree} —{' '}
-              {portfolioProfile.education.institution} (
-              {portfolioProfile.education.shortName})
-            </p>
-            <p className="mt-0.5 text-xs text-[#9EA6B2]">
-              {portfolioProfile.education.status}
-            </p>
-            <p className="mt-1.5 text-xs text-[#C8CDD6]">
-              Coursework areas: {portfolioProfile.education.coursework.join(' · ')}
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-mono text-xs text-[#F05A36]">
-              Experience &amp; Project History
-            </h3>
-            <div className="mt-3 space-y-4">
-              {experiences.map((exp) => (
-                <div
-                  key={exp.id}
-                  className="rounded-sm border border-white/10 bg-[#090B0E] p-4"
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[#374151]">
+                <span>{portfolioProfile.location}</span>
+                {portfolioProfile.phone && phoneHref && (
+                  <>
+                    <span aria-hidden="true">|</span>
+                    <a
+                      href={phoneHref}
+                      className="text-[#111827] underline decoration-[#9CA3AF] underline-offset-2 hover:text-black"
+                    >
+                      {portfolioProfile.phone}
+                    </a>
+                  </>
+                )}
+                <span aria-hidden="true">|</span>
+                <a
+                  href={`mailto:${portfolioProfile.email}`}
+                  className="text-[#111827] underline decoration-[#9CA3AF] underline-offset-2 hover:text-black"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-semibold text-[#F4F1EA]">
-                      {exp.organization} — {exp.role}
-                    </p>
-                    <span className="font-mono text-xs text-[#9EA6B2]">
-                      {exp.period}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#A6AEBA]">
-                    {exp.summary}
-                  </p>
-                  <p className="mt-2 text-xs text-[#8D95A2]">
-                    Stack: {exp.technologies.join(' · ')}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+                  {portfolioProfile.email}
+                </a>
+              </p>
 
-          <div>
-            <h3 className="font-mono text-xs text-[#F05A36]">
-              Technical Capabilities
-            </h3>
-            <div className="mt-2.5 space-y-2 text-xs leading-relaxed">
-              <p>
-                <span className="font-semibold text-[#F4F1EA]">
-                  Production Proven (Software Core):{' '}
-                </span>
-                <span className="text-[#C8CDD6]">
-                  {productionSkills.join(', ')}
-                </span>
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-[#374151]">
+                {portfolioHref && (
+                  <span>
+                    Portfolio:{' '}
+                    <a
+                      href={portfolioHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#111827] underline decoration-[#9CA3AF] underline-offset-2 hover:text-black"
+                    >
+                      {formatDisplayUrl(portfolioHref)}
+                    </a>
+                  </span>
+                )}
+                {portfolioProfile.linkedinUrl && (
+                  <>
+                    {portfolioHref && <span aria-hidden="true">|</span>}
+                    <span>
+                      LinkedIn:{' '}
+                      <a
+                        href={portfolioProfile.linkedinUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[#111827] underline decoration-[#9CA3AF] underline-offset-2 hover:text-black"
+                      >
+                        {formatDisplayUrl(portfolioProfile.linkedinUrl)}
+                      </a>
+                    </span>
+                  </>
+                )}
+                {portfolioProfile.githubUrl && (
+                  <>
+                    <span aria-hidden="true">|</span>
+                    <span>
+                      GitHub:{' '}
+                      <a
+                        href={portfolioProfile.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[#111827] underline decoration-[#9CA3AF] underline-offset-2 hover:text-black"
+                      >
+                        {formatDisplayUrl(portfolioProfile.githubUrl)}
+                      </a>
+                    </span>
+                  </>
+                )}
               </p>
-              <p>
-                <span className="font-semibold text-[#F4F1EA]">
-                  Commercial Applied (Systems &amp; Infra):{' '}
-                </span>
-                <span className="text-[#C8CDD6]">{appliedSkills.join(', ')}</span>
+            </header>
+
+            {/* PROFESSIONAL SUMMARY */}
+            <section className="mt-5">
+              <h2 className="border-b border-[#D1D5DB] pb-1 font-sans text-[12px] font-bold tracking-[0.08em] text-[#111827] uppercase">
+                Professional Summary
+              </h2>
+              <p className="mt-2 text-[12.5px] leading-[1.55] text-[#1F2937]">
+                {portfolioProfile.centralStatement}{' '}
+                {portfolioProfile.heroSummary}{' '}
+                {portfolioProfile.aboutNarrative[1]}
               </p>
-              <p>
-                <span className="font-semibold text-[#F4F1EA]">
-                  Data Stack — Applied (Ready for Prod):{' '}
-                </span>
-                <span className="text-[#C8CDD6]">
-                  {dataAppliedSkills.join(', ')}
-                </span>
-              </p>
-              <p>
-                <span className="font-semibold text-[#F4F1EA]">
-                  Data Stack — Architected (Pre-Production):{' '}
-                </span>
-                <span className="text-[#C8CDD6]">
-                  {dataPreProdSkills.join(', ')}
-                </span>
-              </p>
-            </div>
-          </div>
+            </section>
+
+            {/* TECHNICAL SKILLS */}
+            <section className="mt-5">
+              <h2 className="border-b border-[#D1D5DB] pb-1 font-sans text-[12px] font-bold tracking-[0.08em] text-[#111827] uppercase">
+                Technical Skills
+              </h2>
+              <div className="mt-2 space-y-1 text-[12.5px] leading-[1.5] text-[#1F2937]">
+                <p>
+                  <strong className="font-semibold text-[#111827]">
+                    Software Engineering:{' '}
+                  </strong>
+                  {skillsByDomain('software')}
+                </p>
+                <p>
+                  <strong className="font-semibold text-[#111827]">
+                    Databases &amp; Storage:{' '}
+                  </strong>
+                  {skillsByDomain('databases')}
+                </p>
+                <p>
+                  <strong className="font-semibold text-[#111827]">
+                    Data Engineering &amp; Analytics:{' '}
+                  </strong>
+                  {skillsByDomain('data-engineering')}
+                </p>
+                <p>
+                  <strong className="font-semibold text-[#111827]">
+                    Machine Learning &amp; Data Science:{' '}
+                  </strong>
+                  {skillsByDomain('ml-science')}
+                </p>
+                <p>
+                  <strong className="font-semibold text-[#111827]">
+                    Cloud, Infrastructure &amp; DevOps:{' '}
+                  </strong>
+                  AWS, Terraform, {skillsByDomain('cloud-devops')}, Git, Linux
+                </p>
+              </div>
+            </section>
+
+            {/* PROFESSIONAL EXPERIENCE (Reverse-Chronological) */}
+            <section className="mt-5">
+              <h2 className="border-b border-[#D1D5DB] pb-1 font-sans text-[12px] font-bold tracking-[0.08em] text-[#111827] uppercase">
+                Professional Experience
+              </h2>
+              <div className="mt-2.5 space-y-4">
+                {orderedExperiences.map((exp) => (
+                  <div key={exp.id} className="cv-entry-block">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                      <h3 className="font-sans text-[13px] font-bold text-[#111827]">
+                        {exp.role}{' '}
+                        <span className="font-normal text-[#374151]">
+                          | {exp.organization}
+                        </span>
+                      </h3>
+                      <span className="text-[12px] font-medium text-[#374151]">
+                        {exp.period}
+                      </span>
+                    </div>
+                    <p className="text-[11.5px] text-[#4B5563]">
+                      {exp.locationOrScope}
+                    </p>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[12.5px] leading-[1.5] text-[#1F2937]">
+                      {exp.individualContributions.map((bullet, idx) => (
+                        <li key={idx}>{bullet}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-1 text-[11.5px] text-[#4B5563]">
+                      <strong className="font-semibold text-[#374151]">
+                        Technologies:{' '}
+                      </strong>
+                      {exp.technologies.join(', ')}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* SELECTED PROJECTS */}
+            <section className="mt-5">
+              <h2 className="border-b border-[#D1D5DB] pb-1 font-sans text-[12px] font-bold tracking-[0.08em] text-[#111827] uppercase">
+                Selected Projects
+              </h2>
+              <div className="mt-2.5 space-y-3.5">
+                {implementedProjects.map((proj) => (
+                  <div key={proj.id} className="cv-entry-block">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                      <h3 className="font-sans text-[13px] font-bold text-[#111827]">
+                        {proj.title}
+                      </h3>
+                      <span className="text-[12px] font-medium text-[#374151]">
+                        {proj.timeframe}
+                      </span>
+                    </div>
+                    <ul className="mt-1 list-disc space-y-1 pl-5 text-[12.5px] leading-[1.5] text-[#1F2937]">
+                      <li>{proj.summary}</li>
+                      <li>Architecture: {proj.architecture.overview}</li>
+                    </ul>
+                    <p className="mt-1 text-[11.5px] text-[#4B5563]">
+                      <strong className="font-semibold text-[#374151]">
+                        Technologies:{' '}
+                      </strong>
+                      {proj.technologies.join(', ')}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* EDUCATION */}
+            <section className="cv-entry-block mt-5">
+              <h2 className="border-b border-[#D1D5DB] pb-1 font-sans text-[12px] font-bold tracking-[0.08em] text-[#111827] uppercase">
+                Education
+              </h2>
+              <div className="mt-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                  <h3 className="font-sans text-[13px] font-bold text-[#111827]">
+                    {portfolioProfile.education.degree}
+                  </h3>
+                  <span className="text-[12px] font-medium text-[#374151]">
+                    {portfolioProfile.education.status}
+                  </span>
+                </div>
+                <p className="text-[12.5px] text-[#1F2937]">
+                  {portfolioProfile.education.institution} (
+                  {portfolioProfile.education.shortName})
+                </p>
+                <p className="mt-1 text-[12px] text-[#4B5563]">
+                  <strong className="font-semibold text-[#374151]">
+                    Relevant Coursework:{' '}
+                  </strong>
+                  {portfolioProfile.education.coursework.join(', ')}
+                </p>
+              </div>
+            </section>
+          </article>
         </div>
       </div>
     </div>

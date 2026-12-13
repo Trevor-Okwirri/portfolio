@@ -1,6 +1,7 @@
 import {
   ContactFormValues,
   ContactValidationErrors,
+  ExperienceItem,
   PortfolioProfile,
   ProficiencyTier,
   ProjectCaseStudy,
@@ -139,67 +140,96 @@ export function buildGmailComposeHref(
   )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+export function formatDisplayUrl(rawUrl: string): string {
+  return rawUrl.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
+}
+
 export function generatePlainTextCv(
   profile: PortfolioProfile,
-  skills: SkillItem[]
+  skills: SkillItem[],
+  experienceList: ExperienceItem[] = [],
+  projectList: ProjectCaseStudy[] = [],
+  resolvedPortfolioUrl?: string | null
 ): string {
-  const productionSkills = skills
-    .filter((s) => s.proficiency === 'Production Proven')
-    .map((s) => s.name)
-    .join(', ');
-  const appliedSkills = skills
-    .filter((s) => s.proficiency === 'Commercial Applied')
-    .map((s) => s.name)
-    .join(', ');
-  const dataAppliedSkills = skills
-    .filter((s) => s.proficiency === 'Data Stack — Applied')
-    .map((s) => s.name)
-    .join(', ');
-  const dataPreProdSkills = skills
-    .filter((s) => s.proficiency === 'Data Stack — Pre-Production')
-    .map((s) => s.name)
-    .join(', ');
+  const portfolioHref = resolvedPortfolioUrl ?? profile.portfolioUrl ?? null;
+  const contactParts = [
+    profile.location,
+    profile.phone,
+    profile.email,
+  ].filter((part): part is string => Boolean(part && part.trim()));
 
-  return [
-    `${profile.name.toUpperCase()}`,
-    `${profile.headline}`,
-    `Location: ${profile.location} | Email: ${profile.email}`,
-    profile.linkedinUrl ? `LinkedIn: ${profile.linkedinUrl}` : 'LinkedIn: [Pending configuration]',
-    profile.githubUrl ? `GitHub: ${profile.githubUrl}` : 'GitHub: [Pending configuration]',
+  const linkParts = [
+    portfolioHref ? `Portfolio: ${portfolioHref}` : null,
+    profile.linkedinUrl ? `LinkedIn: ${profile.linkedinUrl}` : null,
+    profile.githubUrl ? `GitHub: ${profile.githubUrl}` : null,
+  ].filter((part): part is string => Boolean(part));
+
+  const skillsByDomain = (domain: SkillDomainId): string =>
+    skills
+      .filter((s) => s.domain === domain)
+      .map((s) => s.name)
+      .join(', ');
+
+  // ATS standard: reverse-chronological order (most recent role first)
+  const orderedExperiences = [...experienceList].reverse();
+  const experienceLines: string[] = [];
+  for (const exp of orderedExperiences) {
+    experienceLines.push(`${exp.role} | ${exp.organization}`);
+    experienceLines.push(`${exp.period} | ${exp.locationOrScope}`);
+    for (const bullet of exp.individualContributions) {
+      experienceLines.push(`- ${bullet}`);
+    }
+    experienceLines.push(`Technologies: ${exp.technologies.join(', ')}`);
+    experienceLines.push('');
+  }
+
+  const implementedProjects = projectList.filter(
+    (p) => p.status === 'implemented'
+  );
+  const projectLines: string[] = [];
+  for (const proj of implementedProjects) {
+    projectLines.push(`${proj.title} (${proj.timeframe})`);
+    projectLines.push(`- ${proj.summary}`);
+    projectLines.push(`- Architecture: ${proj.architecture.overview}`);
+    projectLines.push(`Technologies: ${proj.technologies.join(', ')}`);
+    projectLines.push('');
+  }
+
+  const lines: string[] = [
+    profile.name.toUpperCase(),
+    'Software Engineer | Data Engineering & Cloud Infrastructure',
+    contactParts.join(' | '),
+    ...linkParts,
     '',
-    'PROFILE',
-    profile.centralStatement,
-    profile.heroSummary,
+    'PROFESSIONAL SUMMARY',
+    `${profile.centralStatement} ${profile.heroSummary} ${profile.aboutNarrative[1] ?? ''}`.trim(),
     '',
+    'TECHNICAL SKILLS',
+    `Software Engineering: ${skillsByDomain('software')}`,
+    `Databases & Storage: ${skillsByDomain('databases')}`,
+    `Data Engineering & Analytics: ${skillsByDomain('data-engineering')}`,
+    `Machine Learning & Data Science: ${skillsByDomain('ml-science')}`,
+    `Cloud, Infrastructure & DevOps: AWS, Terraform, ${skillsByDomain('cloud-devops')}, Git, Linux`,
+    '',
+  ];
+
+  if (experienceLines.length > 0) {
+    lines.push('PROFESSIONAL EXPERIENCE', ...experienceLines);
+  }
+
+  if (projectLines.length > 0) {
+    lines.push('SELECTED PROJECTS', ...projectLines);
+  }
+
+  lines.push(
     'EDUCATION',
-    `${profile.education.degree} — ${profile.education.institution} (${profile.education.shortName})`,
-    `Status: ${profile.education.status}`,
-    `Relevant Areas: ${profile.education.coursework.join(', ')}`,
+    `${profile.education.degree} (${profile.education.status})`,
+    `${profile.education.institution} (${profile.education.shortName})`,
+    `Relevant Coursework: ${profile.education.coursework.join(', ')}`,
     '',
-    'EXPERIENCE & PROJECT HISTORY',
-    '1. Wipeduck (Som Sambhav Limited) — Mobile Application Developer (Mar 2024 – Jul 2024 · 5 mos · Internship · Remote)',
-    '   Developed e-commerce and payment features for Sambhav (Flutter & Firebase), collaborating with designers and backend engineers.',
-    '',
-    '2. Upwork — Full-Stack Software Engineer (Sep 2024 – Dec 2025 · 1 yr 4 mos · Freelance · Remote)',
-    '   Developed and launched Flutter mobile apps (iOS/Android), React.js & Laravel web systems, and AWS deployments.',
-    '',
-    '3. Camdell — Software & Application Engineering Contributor (Dec 2024 – Nov 2025 · Project Experience)',
-    '   Multi-vendor commerce project supporting merchant, customer, administrative, and employee interfaces.',
-    '   Stack: Laravel, Vue.js, Nuxt, Flutter, PostgreSQL, PostGIS, Redis, Typesense, MinIO, Sanctum, Reverb, Docker.',
-    '',
-    '4. Zomit — Associate Web Developer (Jun 2026 – Present · Full-time · Remote)',
-    '   Developing and maintaining Laravel applications for customers buying, selling, and repairing mobile phones.',
-    '',
-    '5. GDG On Campus JKUAT — Cloud Lead (Sep 2026 – Present · Part-time · Nairobi, Kenya)',
-    '   Leading the cloud track (Core Team 2026/2027), focusing on cloud computing and Infrastructure as Code (IaC).',
-    '',
-    'TECHNICAL CAPABILITIES & DATA ALIGNMENT',
-    `Production Proven (Software Core): ${productionSkills}`,
-    `Commercial Applied (Systems & Infra): ${appliedSkills}`,
-    `Data Stack — Applied (Ready for Prod): ${dataAppliedSkills}`,
-    `Data Stack — Architected (Pre-Production): ${dataPreProdSkills}`,
-    '',
-    'EMERGING FOCUS AREAS',
-    profile.focusAreas.join(' · '),
-  ].join('\n');
+    'FOCUS AREAS',
+    profile.focusAreas.join(', ')
+  );
+
+  return lines.join('\n').trim();
 }

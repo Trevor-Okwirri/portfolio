@@ -135,6 +135,8 @@ export interface PortfolioProfile {
   portrait: PortraitConfig;
   focusAreas: string[];
   email: string;
+  phone: string | null;
+  portfolioUrl: string | null;
   linkedinUrl: string | null;
   githubUrl: string | null;
   availabilityConfigured: boolean;
