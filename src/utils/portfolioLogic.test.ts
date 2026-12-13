@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildGmailComposeHref,
   buildMailtoHref,
   filterProjects,
+  formatInquiryEmailPayload,
   generatePlainTextCv,
   groupSkillsByTier,
   splitSkillsByTrajectory,
@@ -84,17 +86,27 @@ test('validateContactForm catches missing/invalid fields and accepts valid input
   assert.deepEqual(valid, {});
 });
 
-test('buildMailtoHref encodes subject and recipient properly', () => {
-  const href = buildMailtoHref('trevorokwirri@gmail.com', {
+test('buildMailtoHref, buildGmailComposeHref, and formatInquiryEmailPayload encode details properly', () => {
+  const sample = {
     name: 'Alex Manager',
     email: 'alex@tech.io',
     organization: 'Observatory Labs',
     message: 'Let us collaborate on an open-source pipeline project.',
-  });
+  };
 
-  assert.ok(href.startsWith('mailto:trevorokwirri%40gmail.com?subject='));
-  assert.ok(href.includes('Observatory%20Labs'));
-  assert.ok(!href.includes('Opportunity%20Type'));
+  const mailtoHref = buildMailtoHref('trevorokwirri@gmail.com', sample);
+  assert.ok(mailtoHref.startsWith('mailto:trevorokwirri%40gmail.com?subject='));
+  assert.ok(mailtoHref.includes('Observatory%20Labs'));
+  assert.ok(!mailtoHref.includes('Opportunity%20Type'));
+
+  const gmailHref = buildGmailComposeHref('trevorokwirri@gmail.com', sample);
+  assert.ok(gmailHref.startsWith('https://mail.google.com/mail/?view=cm&fs=1&to=trevorokwirri%40gmail.com'));
+  assert.ok(gmailHref.includes('&su='));
+  assert.ok(gmailHref.includes('Observatory%20Labs'));
+
+  const payload = formatInquiryEmailPayload('trevorokwirri@gmail.com', sample);
+  assert.ok(payload.clipboardText.includes('To: trevorokwirri@gmail.com'));
+  assert.ok(payload.clipboardText.includes('Organization: Observatory Labs'));
 });
 
 test('generatePlainTextCv preserves verified education ongoing status and email', () => {

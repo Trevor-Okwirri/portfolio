@@ -1,9 +1,14 @@
 import { FormEvent, useState } from 'react';
-import { Check, Copy, FileText, Mail } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, Mail } from 'lucide-react';
 import { safariMedia } from '../assets/safariMedia';
 import { portfolioProfile } from '../data/portfolio';
 import { ContactFormValues, ContactValidationErrors } from '../types/portfolio';
-import { buildMailtoHref, validateContactForm } from '../utils/portfolioLogic';
+import {
+  buildGmailComposeHref,
+  buildMailtoHref,
+  formatInquiryEmailPayload,
+  validateContactForm,
+} from '../utils/portfolioLogic';
 import { ScrollReveal } from './ScrollReveal';
 
 interface ContactSectionProps {
@@ -23,6 +28,7 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
   const [submittedValues, setSubmittedValues] =
     useState<ContactFormValues | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedMessage, setCopiedMessage] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
@@ -34,12 +40,27 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
     }
   };
 
+  const handleCopyMessage = async (draft: ContactFormValues) => {
+    try {
+      const { clipboardText } = formatInquiryEmailPayload(
+        portfolioProfile.email,
+        draft
+      );
+      await navigator.clipboard.writeText(clipboardText);
+      setCopiedMessage(true);
+      window.setTimeout(() => setCopiedMessage(false), 2200);
+    } catch {
+      setCopiedMessage(false);
+    }
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const validationErrors = validateContactForm(values);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length === 0) {
       setSubmittedValues(values);
+      setCopiedMessage(false);
     }
   };
 
@@ -169,16 +190,16 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
                   <div className="flex items-center gap-2 text-[#E08A3C]">
                     <Check className="h-5 w-5" />
                     <h3 className="font-editorial text-2xl font-medium text-[#F5F0E6]">
-                      Inquiry Prepared for Dispatch
+                      Ready to Send
                     </h3>
                   </div>
 
                   <p className="text-sm leading-relaxed text-[#C8CDD6]">
-                    Your structured message has been validated. Launch your default email client below to send it directly to{' '}
+                    Your message is pre-filled for{' '}
                     <span className="font-medium text-[#F4F1EA]">
                       {portfolioProfile.email}
                     </span>
-                    .
+                    . Open it in your default email app, compose in Gmail on the web, or copy the text directly.
                   </p>
 
                   <div className="rounded-sm border border-white/10 bg-[#090B0E] p-4 text-xs leading-relaxed text-[#A6AEBA]">
@@ -205,21 +226,62 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
                         portfolioProfile.email,
                         submittedValues
                       )}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-sm bg-[#F4F1EA] px-5 py-2.5 text-sm font-semibold text-[#090B0E] hover:bg-[#F05A36]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-sm bg-[#F4F1EA] px-5 py-2.5 text-sm font-semibold text-[#090B0E] transition-colors hover:bg-[#E08A3C]"
                     >
                       <Mail className="h-4 w-4" />
-                      <span>Open in Email Client</span>
+                      <span>Open in Email App</span>
                     </a>
 
+                    <a
+                      href={buildGmailComposeHref(
+                        portfolioProfile.email,
+                        submittedValues
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-[#E08A3C]/55 bg-[#E08A3C]/10 px-4 py-2.5 text-sm font-medium text-[#F5F0E6] transition-colors hover:border-[#E08A3C] hover:bg-[#E08A3C]/20"
+                    >
+                      <span>Open in Gmail</span>
+                      <ArrowUpRight className="h-4 w-4 text-[#E08A3C]" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyMessage(submittedValues)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-white/15 px-4 py-2.5 text-sm font-medium text-[#F4F1EA] transition-colors hover:border-white/35"
+                    >
+                      {copiedMessage ? (
+                        <>
+                          <Check className="h-4 w-4 text-[#E08A3C]" />
+                          <span>Message Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-4 w-4" />
+                          <span>Copy Message</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 border-t border-white/10 pt-3 text-xs text-[#9EA6B2]">
+                    <button
+                      type="button"
+                      onClick={() => setSubmittedValues(null)}
+                      className="underline hover:text-[#F5F0E6]"
+                    >
+                      Edit Message
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
                         setSubmittedValues(null);
                         setValues(initialFormValues);
+                        setCopiedMessage(false);
                       }}
-                      className="inline-flex min-h-[44px] items-center rounded-sm border border-white/15 px-4 py-2.5 text-sm font-medium text-[#F4F1EA] hover:border-white/30"
+                      className="underline hover:text-[#F5F0E6]"
                     >
-                      Compose Another Note
+                      Start Fresh
                     </button>
                   </div>
                 </div>
@@ -341,13 +403,13 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
 
                   <div className="flex flex-col items-stretch justify-between gap-4 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
                     <p className="text-xs text-[#9EA6B2]">
-                      Direct client-side inquiry composer — no account required.
+                      Pre-fills your email app or Gmail — no account required.
                     </p>
                     <button
                       type="submit"
-                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm bg-[#F4F1EA] px-6 py-2.5 text-sm font-semibold text-[#090B0E] transition-colors hover:bg-[#F05A36] sm:w-auto focus-visible:outline-2 focus-visible:outline-[#F05A36]"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-sm bg-[#F4F1EA] px-6 py-2.5 text-sm font-semibold text-[#090B0E] transition-colors hover:bg-[#E08A3C] sm:w-auto focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                     >
-                      Prepare Inquiry
+                      Continue to Email
                     </button>
                   </div>
                 </form>

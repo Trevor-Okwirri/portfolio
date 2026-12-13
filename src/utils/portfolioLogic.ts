@@ -92,10 +92,16 @@ export function validateContactForm(
   return errors;
 }
 
-export function buildMailtoHref(
+export function formatInquiryEmailPayload(
   recipientEmail: string,
   values: ContactFormValues
-): string {
+): {
+  to: string;
+  subject: string;
+  body: string;
+  clipboardText: string;
+} {
+  const to = recipientEmail.trim();
   const subject = `[Portfolio Inquiry] from ${values.name.trim()}`;
   const bodyLines = [
     `Name: ${values.name.trim()}`,
@@ -107,9 +113,30 @@ export function buildMailtoHref(
     values.message.trim(),
   ].filter((line): line is string => line !== null);
 
-  return `mailto:${encodeURIComponent(recipientEmail)}?subject=${encodeURIComponent(
+  const body = bodyLines.join('\n');
+  const clipboardText = [`To: ${to}`, `Subject: ${subject}`, '', body].join('\n');
+
+  return { to, subject, body, clipboardText };
+}
+
+export function buildMailtoHref(
+  recipientEmail: string,
+  values: ContactFormValues
+): string {
+  const { to, subject, body } = formatInquiryEmailPayload(recipientEmail, values);
+  return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(
     subject
-  )}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+  )}&body=${encodeURIComponent(body)}`;
+}
+
+export function buildGmailComposeHref(
+  recipientEmail: string,
+  values: ContactFormValues
+): string {
+  const { to, subject, body } = formatInquiryEmailPayload(recipientEmail, values);
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    to
+  )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export function generatePlainTextCv(
