@@ -21,79 +21,113 @@ export interface TimelineMapStation {
 
 export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
   {
-    id: 'camdell',
+    id: 'wipeduck',
     index: 0,
     code: '01',
+    title: 'Wipeduck',
+    shortLabel: 'Wipeduck Internship',
+    subtitle: 'Mobile App Developer · Sambhav Flutter & Payments',
+    kind: 'experience',
+    timeframe: 'Mar 2024 – Jul 2024',
+    experienceId: 'wipeduck',
+    x: -10.8,
+    z: 0.72,
+    elevation: 0.14,
+    towerCount: 2,
+    cameraPos: { x: -10.95, y: 1.94, z: 4.02 },
+    lookTarget: { x: -10.76, y: 0.68, z: 0.68 },
+  },
+  {
+    id: 'upwork',
+    index: 1,
+    code: '02',
+    title: 'Upwork',
+    shortLabel: 'Upwork Freelance',
+    subtitle: 'Full-Stack Software Engineer · Flutter, AWS & React',
+    kind: 'experience',
+    timeframe: 'Sep 2024 – Dec 2025',
+    experienceId: 'upwork',
+    x: -8.65,
+    z: -0.78,
+    elevation: 0.22,
+    towerCount: 3,
+    cameraPos: { x: -8.82, y: 2.02, z: 2.58 },
+    lookTarget: { x: -8.62, y: 0.74, z: -0.74 },
+  },
+  {
+    id: 'camdell',
+    index: 2,
+    code: '03',
     title: 'Camdell',
     shortLabel: 'Camdell Commerce',
-    subtitle: '4-Portal Multi-Vendor Ecosystem & Spatial Core',
+    subtitle: 'Multi-Vendor Ecosystem · Laravel, PostGIS & Flutter',
     kind: 'experience',
     timeframe: 'Dec 2024 – Nov 2025',
     experienceId: 'camdell',
     projectId: 'camdell-architecture',
-    x: -7.2,
-    z: 0.9,
-    elevation: 0.22,
+    x: -6.5,
+    z: 0.8,
+    elevation: 0.3,
     towerCount: 4,
-    cameraPos: { x: -7.6, y: 1.98, z: 4.12 },
-    lookTarget: { x: -7.18, y: 0.68, z: 0.9 },
+    cameraPos: { x: -6.66, y: 2.08, z: 4.08 },
+    lookTarget: { x: -6.48, y: 0.78, z: 0.76 },
   },
   {
     id: 'zomit',
-    index: 1,
-    code: '02',
+    index: 3,
+    code: '04',
     title: 'Zomit',
     shortLabel: 'Zomit Commerce',
-    subtitle: 'Multi-City Device Buyback, Resale & Repair',
+    subtitle: 'Associate Web Developer · Laravel & Mobile Apps',
     kind: 'experience',
-    timeframe: 'Commercial Tenure',
+    timeframe: 'Jun 2026 – Present',
     experienceId: 'zomit',
     projectId: 'zomit-platform',
-    x: -4.8,
-    z: -0.65,
-    elevation: 0.34,
+    x: -4.35,
+    z: -0.72,
+    elevation: 0.38,
     towerCount: 3,
-    cameraPos: { x: -4.92, y: 2.12, z: 2.72 },
-    lookTarget: { x: -4.78, y: 0.78, z: -0.6 },
+    cameraPos: { x: -4.46, y: 2.16, z: 2.66 },
+    lookTarget: { x: -4.32, y: 0.84, z: -0.68 },
   },
   {
-    id: 'wipeduck',
-    index: 2,
-    code: '03',
-    title: 'Wipeduck',
-    shortLabel: 'Wipeduck Eng',
-    subtitle: 'Full-Time & Freelance Application Delivery',
+    id: 'gdg-jkuat',
+    index: 4,
+    code: '05',
+    title: 'GDG JKUAT',
+    shortLabel: 'GDG On Campus JKUAT',
+    subtitle: 'Cloud Lead · Cloud Computing & Infrastructure as Code',
     kind: 'experience',
-    timeframe: '~5 Mo + Freelance',
-    experienceId: 'wipeduck',
-    x: -2.4,
-    z: 0.7,
-    elevation: 0.44,
-    towerCount: 2,
-    cameraPos: { x: -2.38, y: 2.15, z: 3.92 },
-    lookTarget: { x: -2.35, y: 0.82, z: 0.65 },
+    timeframe: 'Sep 2026 – Present',
+    experienceId: 'gdg-jkuat',
+    x: -2.25,
+    z: 0.72,
+    elevation: 0.45,
+    towerCount: 3,
+    cameraPos: { x: -2.28, y: 2.16, z: 3.96 },
+    lookTarget: { x: -2.22, y: 0.84, z: 0.68 },
   },
   {
     id: 'blueprint-data-pipeline',
-    index: 3,
-    code: '04',
+    index: 5,
+    code: '06',
     title: 'Data Pipeline',
     shortLabel: 'ELT & Airflow',
     subtitle: 'Containerized Python Ingestion, Airflow & dbt',
     kind: 'blueprint',
     timeframe: 'Roadmap 01',
     projectId: 'blueprint-data-pipeline',
-    x: 0.35,
+    x: 0.45,
     z: -0.75,
     elevation: 0.58,
     towerCount: 3,
-    cameraPos: { x: 0.28, y: 2.24, z: 2.68 },
-    lookTarget: { x: 0.34, y: 0.94, z: -0.68 },
+    cameraPos: { x: 0.38, y: 2.24, z: 2.68 },
+    lookTarget: { x: 0.44, y: 0.94, z: -0.68 },
   },
   {
     id: 'blueprint-analytics-bi',
-    index: 4,
-    code: '05',
+    index: 6,
+    code: '07',
     title: 'Analytics & BI',
     shortLabel: 'Semantic BI',
     subtitle: 'PostgreSQL Semantic Metrics & Power BI',
@@ -109,8 +143,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
   },
   {
     id: 'blueprint-ml-prediction',
-    index: 5,
-    code: '06',
+    index: 7,
+    code: '08',
     title: 'ML Prediction',
     shortLabel: 'ML & FastAPI',
     subtitle: 'Scikit-learn Pipelines & FastAPI Serving',
@@ -126,8 +160,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
   },
   {
     id: 'blueprint-cloud-platform',
-    index: 6,
-    code: '07',
+    index: 8,
+    code: '09',
     title: 'Cloud Platform',
     shortLabel: 'Terraform & K8s',
     subtitle: 'AWS Infrastructure, Kubernetes & CI/CD',
@@ -144,8 +178,8 @@ export const TIMELINE_MAP_STATIONS: TimelineMapStation[] = [
 ];
 
 export const TIMELINE_MAP_OVERVIEW_CAMERA = {
-  cameraPos: { x: 0.2, y: 7.4, z: 16.6 },
-  lookTarget: { x: 0.2, y: 0.95, z: -0.6 },
+  cameraPos: { x: -1.6, y: 8.6, z: 20.4 },
+  lookTarget: { x: -1.6, y: 0.95, z: -0.5 },
 };
 
 export const CANYON_RIVER_CENTER_X = -1.02;
@@ -419,12 +453,16 @@ export function resolveToolLogoId(technologyName: string): string {
 
 export function resolveStationBrandLogoId(stationId: string): string | null {
   switch (stationId) {
+    case 'wipeduck':
+      return 'company-wipeduck';
+    case 'upwork':
+      return 'company-upwork';
     case 'camdell':
       return 'company-camdell';
     case 'zomit':
       return 'company-zomit';
-    case 'wipeduck':
-      return 'company-wipeduck';
+    case 'gdg-jkuat':
+      return 'company-gdg';
     default:
       return null;
   }

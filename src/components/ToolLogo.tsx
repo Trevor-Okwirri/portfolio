@@ -541,6 +541,39 @@ export function ToolLogo({ logoId, className = 'h-6 w-6' }: ToolLogoProps) {
         </svg>
       );
 
+    case 'company-gdg':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="#141820" stroke="#2D3542" strokeWidth="1" />
+          {/* Left chevron (<): red top arm, blue bottom arm */}
+          <path d="M10.4 7.8L6.2 12" stroke="#EA4335" strokeWidth="2.3" strokeLinecap="round" />
+          <path d="M6.2 12L10.4 16.2" stroke="#4285F4" strokeWidth="2.3" strokeLinecap="round" />
+          {/* Right chevron (>): green top arm, amber bottom arm */}
+          <path d="M13.6 7.8L17.8 12" stroke="#34A853" strokeWidth="2.3" strokeLinecap="round" />
+          <path d="M17.8 12L13.6 16.2" stroke="#FBBC05" strokeWidth="2.3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'company-upwork':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="#101812" stroke="#14A800" strokeWidth="1.2" />
+          <path
+            d="M5.6 9.2V13.1C5.6 14.5 6.6 15.5 8 15.5C9.4 15.5 10.4 14.5 10.4 13.1V9.2"
+            stroke="#F4F1EA"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M12.6 17.4V12.2C12.6 10.5 13.9 9.2 15.5 9.2C17.1 9.2 18.4 10.5 18.4 12.2C18.4 13.9 17.1 15.2 15.5 15.2C14.4 15.2 13.4 14.6 12.9 13.8"
+            stroke="#14A800"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
     case 'company-camdell':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
@@ -555,29 +588,25 @@ export function ToolLogo({ logoId, className = 'h-6 w-6' }: ToolLogoProps) {
     case 'company-zomit':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-          <rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="#E08A3C" strokeWidth="1.5" />
+          <rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="#0D9488" />
           <path
-            d="M8 8.2H16L8.2 15.8H16"
-            stroke="#F4F1EA"
-            strokeWidth="1.8"
+            d="M7.6 8.2H16.4L7.8 15.8H16.4"
+            stroke="#FFFFFF"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="16.2" cy="8.2" r="1.4" fill="#56B4E9" />
+          <circle cx="16.4" cy="8.2" r="1.2" fill="#CCFBF1" />
         </svg>
       );
 
     case 'company-wipeduck':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-          <path
-            d="M3.8 8.5L7.8 16.8L12 9.5L16.2 16.8L20.2 8.5"
-            stroke="#E5B45B"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path d="M9.5 6.2H14.5" stroke="#F4F1EA" strokeWidth="1.5" strokeLinecap="round" />
+          <rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="#DCE3EC" />
+          <rect x="6" y="12.5" width="6.2" height="7" fill="#4A5F78" />
+          <rect x="12.2" y="6.2" width="5.8" height="13.3" fill="#7D94B0" />
+          <rect x="6" y="12.5" width="3" height="7" fill="#374A61" />
         </svg>
       );
 

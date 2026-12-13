@@ -17,13 +17,15 @@ import {
   workflowStepIndex,
 } from './experienceWorkflowMath';
 
-test('TIMELINE_MAP_STATIONS contains all 3 experience stops followed by 4 project blueprints', () => {
-  assert.equal(TIMELINE_MAP_STATIONS.length, 7);
-  assert.equal(TIMELINE_MAP_STATIONS[0].id, 'camdell');
-  assert.equal(TIMELINE_MAP_STATIONS[1].id, 'zomit');
-  assert.equal(TIMELINE_MAP_STATIONS[2].id, 'wipeduck');
-  assert.equal(TIMELINE_MAP_STATIONS[3].id, 'blueprint-data-pipeline');
-  assert.equal(TIMELINE_MAP_STATIONS[6].id, 'blueprint-cloud-platform');
+test('TIMELINE_MAP_STATIONS contains all 5 chronological experience stops followed by 4 project blueprints', () => {
+  assert.equal(TIMELINE_MAP_STATIONS.length, 9);
+  assert.equal(TIMELINE_MAP_STATIONS[0].id, 'wipeduck');
+  assert.equal(TIMELINE_MAP_STATIONS[1].id, 'upwork');
+  assert.equal(TIMELINE_MAP_STATIONS[2].id, 'camdell');
+  assert.equal(TIMELINE_MAP_STATIONS[3].id, 'zomit');
+  assert.equal(TIMELINE_MAP_STATIONS[4].id, 'gdg-jkuat');
+  assert.equal(TIMELINE_MAP_STATIONS[5].id, 'blueprint-data-pipeline');
+  assert.equal(TIMELINE_MAP_STATIONS[8].id, 'blueprint-cloud-platform');
 });
 
 test('getTimelineMapCameraPreset returns overview camera when overviewMode is true', () => {
@@ -35,10 +37,10 @@ test('getTimelineMapCameraPreset clamps out-of-range indices cleanly', () => {
   const low = getTimelineMapCameraPreset(-4, false);
   const high = getTimelineMapCameraPreset(99, false);
   assert.deepEqual(low.cameraPos, TIMELINE_MAP_STATIONS[0].cameraPos);
-  assert.deepEqual(high.cameraPos, TIMELINE_MAP_STATIONS[6].cameraPos);
+  assert.deepEqual(high.cameraPos, TIMELINE_MAP_STATIONS[8].cameraPos);
 });
 
-test('interpolateTimelineMapCamera spans seamlessly from Camdell to Cloud Platform along scroll', () => {
+test('interpolateTimelineMapCamera spans seamlessly from Wipeduck to Cloud Platform along scroll', () => {
   const start = interpolateTimelineMapCamera(0);
   const mid = interpolateTimelineMapCamera(0.5);
   const end = interpolateTimelineMapCamera(1);
@@ -46,10 +48,10 @@ test('interpolateTimelineMapCamera spans seamlessly from Camdell to Cloud Platfo
   assert.equal(start.activeIndex, 0);
   assert.equal(start.dwellFactor, 1);
   assert.deepEqual(start.cameraPos, TIMELINE_MAP_STATIONS[0].cameraPos);
-  assert.equal(mid.activeIndex, 3);
-  assert.equal(end.activeIndex, 6);
+  assert.equal(mid.activeIndex, 4);
+  assert.equal(end.activeIndex, 8);
   assert.equal(end.dwellFactor, 1);
-  assert.deepEqual(end.cameraPos, TIMELINE_MAP_STATIONS[6].cameraPos);
+  assert.deepEqual(end.cameraPos, TIMELINE_MAP_STATIONS[8].cameraPos);
   assert.ok(start.cameraPos.x < mid.cameraPos.x && mid.cameraPos.x < end.cameraPos.x);
 });
 
@@ -107,13 +109,14 @@ test('computeShowcaseAutoOrbit sweeps smoothly when dwelling and zeroes out mid-
 });
 
 test('resolveStationFromScrollProgress maps boundaries and midpoint accurately', () => {
-  assert.equal(resolveStationFromScrollProgress(0).id, 'camdell');
-  assert.equal(resolveStationFromScrollProgress(0.5).id, 'blueprint-data-pipeline');
+  assert.equal(resolveStationFromScrollProgress(0).id, 'wipeduck');
+  assert.equal(resolveStationFromScrollProgress(0.5).id, 'gdg-jkuat');
+  assert.equal(resolveStationFromScrollProgress(0.625).id, 'blueprint-data-pipeline');
   assert.equal(resolveStationFromScrollProgress(1).id, 'blueprint-cloud-platform');
 });
 
 test('mapElevationAt carves canyon river channel and rises into eastern highlands', () => {
-  const west = mapElevationAt(-7.2, 0.9);
+  const west = mapElevationAt(-10.8, 0.72);
   const river = mapElevationAt(riverCenterXAtZ(0), 0);
   const east = mapElevationAt(7.55, 0.55);
   assert.ok(Number.isFinite(west) && Number.isFinite(east));
@@ -121,16 +124,18 @@ test('mapElevationAt carves canyon river channel and rises into eastern highland
   assert.ok(east > west);
 });
 
-test('workflowStepIndex wraps cleanly across all 7 stations', () => {
-  assert.equal(workflowStepIndex(0, -1, 7), 6);
-  assert.equal(workflowStepIndex(6, 1, 7), 0);
-  assert.equal(workflowStepIndex(2, 1, 7), 3);
+test('workflowStepIndex wraps cleanly across all 9 stations', () => {
+  assert.equal(workflowStepIndex(0, -1, 9), 8);
+  assert.equal(workflowStepIndex(8, 1, 9), 0);
+  assert.equal(workflowStepIndex(2, 1, 9), 3);
 });
 
 test('experienceToLinkedProjectId links Camdell and Zomit to detailed case studies', () => {
   assert.equal(experienceToLinkedProjectId('camdell'), 'camdell-architecture');
   assert.equal(experienceToLinkedProjectId('zomit'), 'zomit-platform');
   assert.equal(experienceToLinkedProjectId('wipeduck'), null);
+  assert.equal(experienceToLinkedProjectId('upwork'), null);
+  assert.equal(experienceToLinkedProjectId('gdg-jkuat'), null);
 });
 
 test('resolveToolLogoId maps every domain technology to a dedicated icon id', () => {
@@ -145,9 +150,11 @@ test('resolveToolLogoId maps every domain technology to a dedicated icon id', ()
   assert.equal(resolveToolLogoId('PyTorch'), 'pytorch');
 });
 
-test('resolveStationBrandLogoId resolves custom company logos for company stops', () => {
+test('resolveStationBrandLogoId resolves custom company logos for all 5 experience stops', () => {
+  assert.equal(resolveStationBrandLogoId('wipeduck'), 'company-wipeduck');
+  assert.equal(resolveStationBrandLogoId('upwork'), 'company-upwork');
   assert.equal(resolveStationBrandLogoId('camdell'), 'company-camdell');
   assert.equal(resolveStationBrandLogoId('zomit'), 'company-zomit');
-  assert.equal(resolveStationBrandLogoId('wipeduck'), 'company-wipeduck');
+  assert.equal(resolveStationBrandLogoId('gdg-jkuat'), 'company-gdg');
   assert.equal(resolveStationBrandLogoId('blueprint-data-pipeline'), null);
 });

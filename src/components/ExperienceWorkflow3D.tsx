@@ -351,8 +351,8 @@ export function ExperienceWorkflow3D({
       sunLight.shadow.mapSize.set(2048, 2048);
       sunLight.shadow.camera.near = 1;
       sunLight.shadow.camera.far = 48;
-      sunLight.shadow.camera.left = -14;
-      sunLight.shadow.camera.right = 14;
+      sunLight.shadow.camera.left = -16;
+      sunLight.shadow.camera.right = 16;
       sunLight.shadow.camera.top = 11;
       sunLight.shadow.camera.bottom = -11;
       sunLight.shadow.bias = -0.0004;
@@ -480,9 +480,9 @@ export function ExperienceWorkflow3D({
     const bridgeX = riverCenterXAtZ(bridgeZ);
     const bridgeDeckY = 0.62;
     const westApproach = new THREE.Vector3(
-      -11.2,
-      mapElevationAt(-11.2, 1.35) + 0.032,
-      1.35
+      -13.6,
+      mapElevationAt(-13.6, 1.15) + 0.032,
+      1.15
     );
     const eastDeparture = new THREE.Vector3(
       11.2,
@@ -494,11 +494,13 @@ export function ExperienceWorkflow3D({
       roadPoints[0],
       roadPoints[1],
       roadPoints[2],
-      new THREE.Vector3(bridgeX, bridgeDeckY, bridgeZ),
       roadPoints[3],
       roadPoints[4],
+      new THREE.Vector3(bridgeX, bridgeDeckY, bridgeZ),
       roadPoints[5],
       roadPoints[6],
+      roadPoints[7],
+      roadPoints[8],
       eastDeparture,
     ];
     const roadCurve = new THREE.CatmullRomCurve3(roadPointsWithBridge);
@@ -1032,8 +1034,67 @@ export function ExperienceWorkflow3D({
 
       let crownHeight = 1.45;
 
-      if (station.id === 'camdell') {
-        // 01 Camdell HQ: 4 Multi-Story Curtain-Wall Office Wings + Glass Central Atrium
+      if (station.id === 'wipeduck') {
+        // 01 Wipeduck Studio: Sweeping Glass-and-Concrete Cantilever Tech Office
+        const baseFloor = new THREE.Mesh(blockGeo, wallMat);
+        baseFloor.scale.set(2.85, 0.72, 1.85);
+        baseFloor.position.set(0, 0.42, 0);
+        baseFloor.castShadow = !isSoftwareGl;
+        baseFloor.userData = { stationId: station.id, stationIndex: idx };
+        group.add(baseFloor);
+        interactables.push(baseFloor);
+
+        const glassUpper = new THREE.Mesh(blockGeo, curtainBoxMats);
+        glassUpper.scale.set(2.45, 1.18, 1.55);
+        glassUpper.position.set(-0.04, 0.78, 0.02);
+        glassUpper.castShadow = !isSoftwareGl;
+        glassUpper.userData = { stationId: station.id, stationIndex: idx };
+        group.add(glassUpper);
+        interactables.push(glassUpper);
+
+        const cantileverRoof = new THREE.Mesh(flatCanopyGeo, trimMat);
+        cantileverRoof.scale.set(2.15, 1.4, 1.45);
+        cantileverRoof.position.set(-0.04, 1.06, 0.02);
+        cantileverRoof.castShadow = !isSoftwareGl;
+        group.add(cantileverRoof);
+        crownHeight = 1.4;
+      } else if (station.id === 'upwork') {
+        // 02 Upwork Freelance Hub: Terraced Dual-Pavilion Glass Engineering Loft
+        const westWing = new THREE.Mesh(blockGeo, curtainBoxMats);
+        westWing.scale.set(1.55, 1.55, 1.65);
+        westWing.position.set(-0.36, 0.6, -0.06);
+        westWing.castShadow = !isSoftwareGl;
+        westWing.userData = { stationId: station.id, stationIndex: idx };
+        group.add(westWing);
+        interactables.push(westWing);
+
+        const eastWing = new THREE.Mesh(blockGeo, curtainBoxMats);
+        eastWing.scale.set(1.38, 1.98, 1.48);
+        eastWing.position.set(0.38, 0.7, 0.06);
+        eastWing.castShadow = !isSoftwareGl;
+        eastWing.userData = { stationId: station.id, stationIndex: idx };
+        group.add(eastWing);
+        interactables.push(eastWing);
+
+        const loftBridge = new THREE.Mesh(blockGeo, wallMat);
+        loftBridge.scale.set(2.15, 0.42, 0.92);
+        loftBridge.position.set(0.02, 0.84, 0);
+        loftBridge.userData = { stationId: station.id, stationIndex: idx };
+        group.add(loftBridge);
+        interactables.push(loftBridge);
+
+        const terraceCanopy = new THREE.Mesh(flatCanopyGeo, trimMat);
+        terraceCanopy.scale.set(1.22, 1.15, 1.18);
+        terraceCanopy.position.set(0.38, 1.15, 0.06);
+        group.add(terraceCanopy);
+
+        const westCanopy = new THREE.Mesh(flatCanopyGeo, darkSteelMat);
+        westCanopy.scale.set(1.32, 1.0, 1.32);
+        westCanopy.position.set(-0.36, 0.96, -0.06);
+        group.add(westCanopy);
+        crownHeight = 1.46;
+      } else if (station.id === 'camdell') {
+        // 03 Camdell HQ: 4 Multi-Story Curtain-Wall Office Wings + Glass Central Atrium
         for (let p = 0; p < 4; p += 1) {
           const ang = (p / 4) * Math.PI * 2 + Math.PI / 4;
           const px = Math.cos(ang) * 0.44;
@@ -1064,7 +1125,7 @@ export function ExperienceWorkflow3D({
         group.add(atrium);
         crownHeight = 1.38;
       } else if (station.id === 'zomit') {
-        // 02 Zomit Campus: Twin 5-Story Glass Corporate Towers + Double-Height Skybridge
+        // 04 Zomit Campus: Twin 5-Story Glass Corporate Towers + Double-Height Skybridge
         for (const ox of [-0.42, 0.42]) {
           const tower = new THREE.Mesh(blockGeo, curtainBoxMats);
           tower.scale.set(1.52, 2.08, 1.62);
@@ -1094,30 +1155,54 @@ export function ExperienceWorkflow3D({
         group.add(skyBridge);
         interactables.push(skyBridge);
         crownHeight = 1.52;
-      } else if (station.id === 'wipeduck') {
-        // 03 Wipeduck Studio: Sweeping Glass-and-Concrete Cantilever Tech Office
-        const baseFloor = new THREE.Mesh(blockGeo, wallMat);
-        baseFloor.scale.set(2.85, 0.72, 1.85);
-        baseFloor.position.set(0, 0.42, 0);
-        baseFloor.castShadow = !isSoftwareGl;
-        baseFloor.userData = { stationId: station.id, stationIndex: idx };
-        group.add(baseFloor);
-        interactables.push(baseFloor);
+      } else if (station.id === 'gdg-jkuat') {
+        // 05 GDG On Campus JKUAT: Cloud Innovation Pavilion & Layered Glass Auditorium
+        const podium = new THREE.Mesh(blockGeo, wallMat);
+        podium.scale.set(2.75, 0.65, 1.95);
+        podium.position.set(0, 0.4, -0.02);
+        podium.castShadow = !isSoftwareGl;
+        podium.userData = { stationId: station.id, stationIndex: idx };
+        group.add(podium);
+        interactables.push(podium);
 
-        const glassUpper = new THREE.Mesh(blockGeo, curtainBoxMats);
-        glassUpper.scale.set(2.45, 1.18, 1.55);
-        glassUpper.position.set(-0.04, 0.78, 0.02);
-        glassUpper.castShadow = !isSoftwareGl;
-        glassUpper.userData = { stationId: station.id, stationIndex: idx };
-        group.add(glassUpper);
-        interactables.push(glassUpper);
+        const cloudHall = new THREE.Mesh(blockGeo, curtainBoxMats);
+        cloudHall.scale.set(2.35, 1.42, 1.55);
+        cloudHall.position.set(0, 0.82, -0.04);
+        cloudHall.castShadow = !isSoftwareGl;
+        cloudHall.userData = { stationId: station.id, stationIndex: idx };
+        group.add(cloudHall);
+        interactables.push(cloudHall);
 
-        const cantileverRoof = new THREE.Mesh(flatCanopyGeo, trimMat);
-        cantileverRoof.scale.set(2.15, 1.4, 1.45);
-        cantileverRoof.position.set(-0.04, 1.06, 0.02);
-        cantileverRoof.castShadow = !isSoftwareGl;
-        group.add(cantileverRoof);
-        crownHeight = 1.4;
+        const beaconTower = new THREE.Mesh(blockGeo, curtainBoxMats);
+        beaconTower.scale.set(0.88, 1.95, 0.88);
+        beaconTower.position.set(-0.46, 0.74, -0.18);
+        beaconTower.castShadow = !isSoftwareGl;
+        beaconTower.userData = { stationId: station.id, stationIndex: idx };
+        group.add(beaconTower);
+        interactables.push(beaconTower);
+
+        const roofCanopy = new THREE.Mesh(flatCanopyGeo, darkSteelMat);
+        roofCanopy.scale.set(2.15, 1.25, 1.48);
+        roofCanopy.position.set(0, 1.15, -0.04);
+        group.add(roofCanopy);
+
+        // Subtle 4-color GDG architectural fascia indicator bars along the front cornice
+        const gdgColors = [0x4285f4, 0xea4335, 0xfbbc05, 0x34a853];
+        gdgColors.forEach((hex, cIdx) => {
+          const barMat = new THREE.MeshStandardMaterial({
+            color: hex,
+            emissive: hex,
+            emissiveIntensity: 0.42,
+            roughness: 0.35,
+            metalness: 0.25,
+          });
+          plaqueMaterials.push(barMat);
+          const bar = new THREE.Mesh(blockGeo, barMat);
+          bar.scale.set(0.46, 0.09, 0.08);
+          bar.position.set(-0.36 + cIdx * 0.24, 1.13, 0.37);
+          group.add(bar);
+        });
+        crownHeight = 1.5;
       } else if (station.id === 'blueprint-data-pipeline') {
         // 04 Data Pipeline Center: Glass Telemetry Office + Twin Stainless Data Reactors
         const controlHall = new THREE.Mesh(blockGeo, curtainBoxMats);
@@ -2013,7 +2098,7 @@ export function ExperienceWorkflow3D({
             {renderMapStationIcon(currentStation.id, 'h-7 w-7 text-[#E08A3C]')}
           </div>
           <p className="font-mono text-xs text-[#E08A3C]">
-            {currentStation.code} / 07 · {currentStation.title}
+            {currentStation.code} / {String(TIMELINE_MAP_STATIONS.length).padStart(2, '0')} · {currentStation.title}
           </p>
           <p className="mt-2 font-editorial text-2xl text-[#F4F1EA]">
             {activePayload.title}
@@ -2082,7 +2167,7 @@ export function ExperienceWorkflow3D({
           className="pointer-events-auto inline-flex max-w-[calc(100%-3.25rem)] items-center gap-1.5 rounded-full border border-white/12 bg-[#0B0F15]/68 px-3 py-1.5 font-mono text-[11px] text-[#E5DFD2] transition-colors hover:border-[#E08A3C]/70 sm:max-w-none sm:gap-2 sm:py-1"
         >
           <span className="shrink-0 tabular-nums text-[#E08A3C]">
-            {currentStation.code} / 07
+            {currentStation.code} / {String(TIMELINE_MAP_STATIONS.length).padStart(2, '0')}
           </span>
           <span className="text-white/35">·</span>
           <span className="truncate">{activePayload.shortTitle}</span>

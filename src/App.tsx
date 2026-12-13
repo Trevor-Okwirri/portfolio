@@ -28,7 +28,7 @@ export default function App() {
     useState<ProjectCaseStudy | null>(null);
   const [cvOpen, setCvOpen] = useState(false);
   const [customPortraitUrl, setCustomPortraitUrl] = useState<string | null>(null);
-  const [activeMapStationId, setActiveMapStationId] = useState<string>('camdell');
+  const [activeMapStationId, setActiveMapStationId] = useState<string>('wipeduck');
 
   useEffect(() => {
     const onPopState = () => {

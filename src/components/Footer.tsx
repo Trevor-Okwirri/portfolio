@@ -72,6 +72,26 @@ export function Footer({
           >
             CV
           </button>
+          {portfolioProfile.linkedinUrl && (
+            <a
+              href={portfolioProfile.linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[#F4F1EA]"
+            >
+              LinkedIn
+            </a>
+          )}
+          {portfolioProfile.githubUrl && (
+            <a
+              href={portfolioProfile.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[#F4F1EA]"
+            >
+              GitHub
+            </a>
+          )}
           <a
             href={`mailto:${portfolioProfile.email}`}
             className="hover:text-[#F4F1EA]"

@@ -743,9 +743,11 @@ function mergeSimpleGeometries(
 }
 
 export type StationPlaqueId =
+  | 'wipeduck'
+  | 'upwork'
   | 'camdell'
   | 'zomit'
-  | 'wipeduck'
+  | 'gdg-jkuat'
   | 'blueprint-data-pipeline'
   | 'blueprint-analytics-bi'
   | 'blueprint-ml-prediction'
@@ -755,9 +757,11 @@ const STATION_PLAQUE_META: Record<
   StationPlaqueId,
   { label: string; sub: string; isBlueprint: boolean }
 > = {
+  wipeduck: { label: 'WIPEDUCK', sub: 'MOBILE DEV · SAMBHAV', isBlueprint: false },
+  upwork: { label: 'UPWORK', sub: 'FULL-STACK FREELANCE', isBlueprint: false },
   camdell: { label: 'CAMDELL', sub: 'MULTI-VENDOR HQ', isBlueprint: false },
-  zomit: { label: 'ZOMIT', sub: 'COMMERCE OPERATIONS', isBlueprint: false },
-  wipeduck: { label: 'WIPEDUCK', sub: 'ENGINEERING STUDIO', isBlueprint: false },
+  zomit: { label: 'ZOMIT', sub: 'ASSOCIATE WEB DEV', isBlueprint: false },
+  'gdg-jkuat': { label: 'GDG JKUAT', sub: 'CLOUD LEAD · CORE TEAM', isBlueprint: false },
   'blueprint-data-pipeline': {
     label: 'DATA PIPELINE',
     sub: 'ELT · AIRFLOW · DBT',
@@ -808,7 +812,34 @@ export function createStationPlaqueTexture(
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    if (stationId === 'camdell') {
+    if (stationId === 'wipeduck') {
+      ctx.fillStyle = '#DCE3EC';
+      ctx.fillRect(3, 3, 18, 18);
+      ctx.fillStyle = '#4A5F78';
+      ctx.fillRect(6, 12.2, 6, 6.8);
+      ctx.fillStyle = '#7D94B0';
+      ctx.fillRect(12, 6.2, 5.8, 12.8);
+      ctx.fillStyle = '#374A61';
+      ctx.fillRect(6, 12.2, 2.8, 6.8);
+    } else if (stationId === 'upwork') {
+      ctx.strokeStyle = '#14A800';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(3, 3, 18, 18);
+      ctx.strokeStyle = '#F4F1EA';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(5.8, 9.2);
+      ctx.lineTo(5.8, 13.2);
+      ctx.arc(8.1, 13.2, 2.3, Math.PI, 0, true);
+      ctx.lineTo(10.4, 9.2);
+      ctx.stroke();
+      ctx.strokeStyle = '#14A800';
+      ctx.beginPath();
+      ctx.moveTo(12.6, 17.4);
+      ctx.lineTo(12.6, 12.2);
+      ctx.arc(15.5, 12.2, 2.9, Math.PI, Math.PI * 2.75, false);
+      ctx.stroke();
+    } else if (stationId === 'camdell') {
       ctx.strokeStyle = '#E08A3C';
       ctx.lineWidth = 1.6;
       ctx.strokeRect(3, 3, 8, 8);
@@ -824,35 +855,46 @@ export function createStationPlaqueTexture(
       ctx.arc(12, 12, 2.2, 0, Math.PI * 2);
       ctx.fill();
     } else if (stationId === 'zomit') {
-      ctx.strokeStyle = '#E08A3C';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(3.5, 3.5, 17, 17);
-      ctx.strokeStyle = '#F4F1EA';
-      ctx.lineWidth = 1.9;
+      ctx.fillStyle = '#0D9488';
+      ctx.fillRect(3, 3, 18, 18);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(8, 8.2);
-      ctx.lineTo(16, 8.2);
-      ctx.lineTo(8.2, 15.8);
-      ctx.lineTo(16, 15.8);
+      ctx.moveTo(7.6, 8.2);
+      ctx.lineTo(16.4, 8.2);
+      ctx.lineTo(7.8, 15.8);
+      ctx.lineTo(16.4, 15.8);
       ctx.stroke();
-      ctx.fillStyle = '#56B4E9';
+      ctx.fillStyle = '#CCFBF1';
       ctx.beginPath();
-      ctx.arc(16.2, 8.2, 1.5, 0, Math.PI * 2);
+      ctx.arc(16.4, 8.2, 1.3, 0, Math.PI * 2);
       ctx.fill();
-    } else if (stationId === 'wipeduck') {
-      ctx.strokeStyle = '#E5B45B';
-      ctx.lineWidth = 1.9;
+    } else if (stationId === 'gdg-jkuat') {
+      ctx.fillStyle = '#141820';
+      ctx.fillRect(2.5, 2.5, 19, 19);
+      ctx.strokeStyle = '#2D3542';
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(2.5, 2.5, 19, 19);
+      ctx.lineWidth = 2.3;
+      ctx.strokeStyle = '#EA4335';
       ctx.beginPath();
-      ctx.moveTo(3.8, 8.5);
-      ctx.lineTo(7.8, 16.8);
-      ctx.lineTo(12, 9.5);
-      ctx.lineTo(16.2, 16.8);
-      ctx.lineTo(20.2, 8.5);
+      ctx.moveTo(10.4, 7.8);
+      ctx.lineTo(6.2, 12);
       ctx.stroke();
-      ctx.strokeStyle = '#F4F1EA';
+      ctx.strokeStyle = '#4285F4';
       ctx.beginPath();
-      ctx.moveTo(9.5, 6.2);
-      ctx.lineTo(14.5, 6.2);
+      ctx.moveTo(6.2, 12);
+      ctx.lineTo(10.4, 16.2);
+      ctx.stroke();
+      ctx.strokeStyle = '#34A853';
+      ctx.beginPath();
+      ctx.moveTo(13.6, 7.8);
+      ctx.lineTo(17.8, 12);
+      ctx.stroke();
+      ctx.strokeStyle = '#FBBC05';
+      ctx.beginPath();
+      ctx.moveTo(17.8, 12);
+      ctx.lineTo(13.6, 16.2);
       ctx.stroke();
     } else if (stationId === 'blueprint-data-pipeline') {
       ctx.strokeStyle = '#56B4E9';
@@ -945,7 +987,7 @@ export function createStationPlaqueTexture(
 }
 
 export function createCompanyPlaqueTexture(
-  companyId: 'camdell' | 'zomit' | 'wipeduck',
+  companyId: 'wipeduck' | 'upwork' | 'camdell' | 'zomit' | 'gdg-jkuat',
   maxAnisotropy: number
 ): THREE.CanvasTexture {
   return createStationPlaqueTexture(companyId, maxAnisotropy);

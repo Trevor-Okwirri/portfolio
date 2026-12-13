@@ -110,8 +110,36 @@ export function CvModal({ isOpen, onClose }: CvModalProps) {
             <p className="font-medium text-[#F4F1EA]">
               {portfolioProfile.headline}
             </p>
-            <p className="mt-1 text-xs text-[#9EA6B2]">
-              {portfolioProfile.location} · {portfolioProfile.email}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#9EA6B2]">
+              <span>
+                {portfolioProfile.location} · {portfolioProfile.email}
+              </span>
+              {portfolioProfile.linkedinUrl && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <a
+                    href={portfolioProfile.linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline hover:text-[#E08A3C]"
+                  >
+                    LinkedIn
+                  </a>
+                </>
+              )}
+              {portfolioProfile.githubUrl && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <a
+                    href={portfolioProfile.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline hover:text-[#E08A3C]"
+                  >
+                    GitHub
+                  </a>
+                </>
+              )}
             </p>
             <p className="mt-3 text-sm leading-relaxed text-[#A6AEBA]">
               {portfolioProfile.heroSummary}
