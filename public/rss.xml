@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Notes on Data, Systems &amp; Intelligence — Trevor Okwirri</title>
+    <link>https://trevorokwirri.portfolio/journal</link>
+    <description>Technical monographs and study essays by Trevor Okwirri exploring data engineering, backend systems, statistical modelling, and machine learning engineering.</description>
+    <language>en-ke</language>
+    <item>
+      <title>From Application Events to Analytical Data: Understanding the Data Engineering Lifecycle</title>
+      <link>https://trevorokwirri.portfolio/journal/from-application-events-to-analytical-data</link>
+      <guid>from-application-events-to-analytical-data</guid>
+      <category>Data Engineering</category>
+      <description>Tracing how transactional writes in Laravel and PostgreSQL evolve into reliable, analysis-ready warehouse tables.</description>
+    </item>
+    <item>
+      <title>Why Knowing Backend Engineering Makes You a Better Data Engineer</title>
+      <link>https://trevorokwirri.portfolio/journal/why-backend-engineering-makes-better-data-engineers</link>
+      <guid>why-backend-engineering-makes-better-data-engineers</guid>
+      <category>Software Engineering</category>
+      <description>How HTTP contracts, database locking, queue retries, and Docker hygiene transfer directly into resilient data pipelines.</description>
+    </item>
+    <item>
+      <title>Machine Learning Is More Than Training a Model</title>
+      <link>https://trevorokwirri.portfolio/journal/machine-learning-is-more-than-training-a-model</link>
+      <guid>machine-learning-is-more-than-training-a-model</guid>
+      <category>Machine Learning</category>
+      <description>Why reproducible preprocessing pipelines, statistical evaluation beyond accuracy, and typed inference APIs matter.</description>
+    </item>
+    <item>
+      <title>Statistical Reasoning Before Modelling: EDA, Leakage &amp; Inference</title>
+      <link>https://trevorokwirri.portfolio/journal/statistical-reasoning-and-exploratory-data-analysis</link>
+      <guid>statistical-reasoning-and-exploratory-data-analysis</guid>
+      <category>Data Science</category>
+      <description>Translating JKUAT coursework in probability, distributions, and hypothesis testing into disciplined exploratory pipelines with Python and Pandas.</description>
+    </item>
+  </channel>
+</rss>
