@@ -48,7 +48,7 @@ export function JournalHomePage({
       className="min-h-screen bg-[#F9F6EE] text-[#141413]"
     >
       {/* Editorial Publication Header Band */}
-      <div className="border-b border-[#141413]/20 bg-[#F2EDE2]">
+      <div className="bg-gradient-to-b from-[#F2EDE2] via-[#F2EDE2] to-[#F9F6EE]">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:py-14">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#141413]/15 pb-5">
             <button
@@ -92,7 +92,7 @@ export function JournalHomePage({
       </div>
 
       {/* Discovery Bar: Search + 7-Category Tabs */}
-      <div className="border-b border-[#141413]/15 bg-[#F9F6EE]">
+      <div className="bg-[#F9F6EE]">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div

@@ -56,7 +56,7 @@ export function HeroSection({
   return (
     <section
       id="top"
-      className="relative flex min-h-[calc(100svh-64px)] flex-col justify-between overflow-hidden border-b border-white/10 bg-[#0D0B09] md:min-h-[620px] lg:min-h-[calc(100svh-64px)]"
+      className="relative flex min-h-[calc(100svh-64px)] flex-col justify-between overflow-hidden bg-[#0D0B09] md:min-h-[620px] lg:min-h-[calc(100svh-64px)]"
     >
       {/* Full-Bleed Kenyan Savanna Dawn Backdrop + Synchronized Background Wildlife */}
       <div
@@ -87,7 +87,7 @@ export function HeroSection({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0D0B09]/55 via-transparent to-[#0D0B09]/95"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0D0B09]/55 via-transparent to-[#120F0C]"
       />
 
       {/* Sparse Atmospheric Wind & Signal Drift Canvas */}

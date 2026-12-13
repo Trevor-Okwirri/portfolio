@@ -97,13 +97,13 @@ export function SafariVistaTransition({
       </div>
 
       {/* Foreground Tools Stage overlayed directly onto the Sticky Savanna Canvas */}
-      <div className="relative z-10 -mt-[100dvh] pt-10 sm:pt-14">
+      <div className="relative z-10 -mt-[100dvh]">
         <ExpertiseSection />
 
-        {/* Smooth Bottom Horizon Handoff into the Parchment Experience Spread */}
+        {/* Compact Bottom Handoff into the Parchment Experience Spread */}
         <div
           aria-hidden="true"
-          className="pointer-events-none h-24 w-full bg-gradient-to-b from-transparent to-[#F2EDE2]"
+          className="pointer-events-none h-8 w-full bg-gradient-to-b from-transparent to-[#F2EDE2] sm:h-10"
         />
       </div>
     </section>

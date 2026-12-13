@@ -402,7 +402,7 @@ export function JournalArticlePage({
       </div>
 
       {/* Article Header */}
-      <header className="border-b border-[#141413]/15 bg-[#F2EDE2]">
+      <header className="bg-gradient-to-b from-[#F2EDE2] via-[#F2EDE2] to-[#F9F6EE]">
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:py-14">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#141413]/12 pb-5">
             <button

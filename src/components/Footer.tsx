@@ -13,7 +13,11 @@ export function Footer({
   onNavigateJournal,
 }: FooterProps) {
   return (
-    <footer className="border-t border-white/10 bg-[#0D0B09] py-10 no-print">
+    <footer className="relative bg-[#0D0B09] py-10 no-print">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none mx-auto mb-8 h-px max-w-7xl bg-gradient-to-r from-transparent via-white/12 to-transparent"
+      />
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-4 text-xs text-[#A99F92] sm:px-6 md:flex-row md:items-center">
         <BrandLogo variant="footer" tone="light" />
 

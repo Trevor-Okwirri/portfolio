@@ -4,6 +4,7 @@ import { safariMedia } from '../assets/safariMedia';
 import { portfolioProfile } from '../data/portfolio';
 import { ContactFormValues, ContactValidationErrors } from '../types/portfolio';
 import { buildMailtoHref, validateContactForm } from '../utils/portfolioLogic';
+import { ScrollReveal } from './ScrollReveal';
 
 interface ContactSectionProps {
   onOpenCv: () => void;
@@ -61,7 +62,8 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
+        <ScrollReveal>
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-12">
           {/* Left Column: Direct Dispatch Channels */}
           <div className="md:col-span-5">
             <p className="font-mono text-xs text-[#E08A3C]">
@@ -352,7 +354,8 @@ export function ContactSection({ onOpenCv }: ContactSectionProps) {
               )}
             </div>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

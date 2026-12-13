@@ -131,7 +131,7 @@ export function ScrollytellingSection() {
       ref={sectionRef}
       data-testid="scrollytelling-section"
       data-active-chapter={activeChapter}
-      className="scroll-mt-16 border-b border-white/10 bg-[#120F0C] pt-12 pb-14 md:pt-16 md:pb-20 lg:pt-24 lg:pb-28"
+      className="scroll-mt-16 bg-[#120F0C] pt-12 pb-14 md:pt-16 md:pb-20 lg:pt-24 lg:pb-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div

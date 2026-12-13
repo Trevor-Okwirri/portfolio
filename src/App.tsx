@@ -9,7 +9,7 @@ import { JournalPreviewSection } from './components/JournalPreviewSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { ProjectCaseStudyModal } from './components/ProjectCaseStudyModal';
-import { ResearchTopicModal } from './components/ResearchTopicModal';
+import { ResearchTopicPage } from './components/ResearchTopicPage';
 import { CvModal } from './components/CvModal';
 import { JournalHomePage } from './components/JournalHomePage';
 import { JournalArticlePage } from './components/JournalArticlePage';
@@ -17,7 +17,8 @@ import { ChapterWayfinder } from './components/ChapterWayfinder';
 import { SafariVistaTransition } from './components/SafariVistaTransition';
 import { safariMedia } from './assets/safariMedia';
 import { projects } from './data/portfolio';
-import { ProjectCaseStudy, ResearchTopic } from './types/portfolio';
+import { ProjectCaseStudy } from './types/portfolio';
+import { resolveAppRoute } from './utils/routeResolver';
 
 export default function App() {
   const [pathname, setPathname] = useState<string>(
@@ -25,7 +26,6 @@ export default function App() {
   );
   const [selectedProject, setSelectedProject] =
     useState<ProjectCaseStudy | null>(null);
-  const [selectedTopic, setSelectedTopic] = useState<ResearchTopic | null>(null);
   const [cvOpen, setCvOpen] = useState(false);
   const [customPortraitUrl, setCustomPortraitUrl] = useState<string | null>(null);
   const [activeMapStationId, setActiveMapStationId] = useState<string>('camdell');
@@ -64,9 +64,7 @@ export default function App() {
     }
   }, []);
 
-  const isJournalHome = pathname === '/journal' || pathname === '/journal/';
-  const journalSlugMatch = pathname.match(/^\/journal\/([^/]+)\/?$/);
-  const activeArticleSlug = journalSlugMatch ? journalSlugMatch[1] : null;
+  const route = resolveAppRoute(pathname);
 
   return (
     <div className="min-h-screen bg-[#0D0B09] text-[#F5F0E6]">
@@ -77,10 +75,10 @@ export default function App() {
         onOpenCv={() => setCvOpen(true)}
       />
 
-      {activeArticleSlug ? (
+      {route.view === 'journal-article' ? (
         <main key={pathname} className="route-enter">
           <JournalArticlePage
-            slug={activeArticleSlug}
+            slug={route.slug}
             onBackToJournal={() => navigate('/journal')}
             onOpenArticle={(slug) => navigate(`/journal/${slug}`)}
             onSelectProjectId={handleSelectProjectById}
@@ -88,12 +86,24 @@ export default function App() {
             onUploadPortrait={setCustomPortraitUrl}
           />
         </main>
-      ) : isJournalHome ? (
+      ) : route.view === 'journal-home' ? (
         <main key="/journal" className="route-enter">
           <JournalHomePage
             onBackHome={() => navigate('/')}
             onOpenArticle={(slug) => navigate(`/journal/${slug}`)}
             onSelectProjectId={handleSelectProjectById}
+          />
+        </main>
+      ) : route.view === 'research-topic' ? (
+        <main key={pathname} className="route-enter">
+          <ResearchTopicPage
+            topicId={route.topicId}
+            onBackToPortfolio={() => navigate('/', 'research')}
+            onOpenTopic={(topicId) => navigate(`/research/${topicId}`)}
+            onOpenArticle={(slug) => navigate(`/journal/${slug}`)}
+            onOpenJournalHome={() => navigate('/journal')}
+            customPortraitUrl={customPortraitUrl}
+            onUploadPortrait={setCustomPortraitUrl}
           />
         </main>
       ) : (
@@ -119,10 +129,17 @@ export default function App() {
             onSelectProject={setSelectedProject}
             onNavigateJournalSlug={(slug) => navigate(`/journal/${slug}`)}
           />
-          <ResearchAndEducationSection onSelectTopic={setSelectedTopic} />
+          <ResearchAndEducationSection
+            onOpenTopic={(topicId) => navigate(`/research/${topicId}`)}
+          />
           <JournalPreviewSection
             onOpenJournalHome={() => navigate('/journal')}
             onOpenArticle={(slug) => navigate(`/journal/${slug}`)}
+          />
+          {/* Compact Soft Edge Transition: Paper -> Dusk Contact */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none h-6 w-full bg-gradient-to-b from-[#F7F3EA] to-[#0D0B09] sm:h-8"
           />
           <ContactSection onOpenCv={() => setCvOpen(true)} />
         </main>
@@ -138,10 +155,6 @@ export default function App() {
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
         onNavigateJournalSlug={(slug) => navigate(`/journal/${slug}`)}
-      />
-      <ResearchTopicModal
-        topic={selectedTopic}
-        onClose={() => setSelectedTopic(null)}
       />
       <CvModal isOpen={cvOpen} onClose={() => setCvOpen(false)} />
     </div>
