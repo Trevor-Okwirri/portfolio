@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ScrollytellingSection } from './components/ScrollytellingSection';
@@ -159,6 +160,7 @@ export default function App() {
         onNavigateJournalSlug={(slug) => navigate(`/journal/${slug}`)}
       />
       <CvModal isOpen={cvOpen} onClose={() => setCvOpen(false)} />
+      <Analytics />
     </div>
   );
 }
